@@ -1,0 +1,5 @@
+*.jar binary
+*.png binary
+*.webp binary
+*.bat -text whitespace=cr-at-eol
+gradlew text eol=lf

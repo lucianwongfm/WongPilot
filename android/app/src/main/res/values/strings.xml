@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WongPilot</string>
+    <string name="hud_reasoning_effort">推理强度</string>
+    <string name="hud_next_session">下次会话生效</string>
+    <string name="hud_rest_as">空闲时显示</string>
+    <string name="hud_all_settings">查看全部设置</string>
+    <string name="auxiliary_input_name">WongPilot 辅助输入</string>
+    <string name="auxiliary_input_description">在你发起的主屏操作中，向当前输入框整句写入中文和数字，并读取光标附近的文字核对结果。不会替换日常键盘。可随时在此关闭。</string>
+</resources>
