@@ -1,28 +1,34 @@
-[![WongPilot 5.5 — Voice control for Android. A draft reads 12345上山打老虎.](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5)
+[![WongPilot brings Skydive to Android. A sunset photo with a sailboat becomes a WeChat Moments draft.](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5)
 
 # WongPilot by [Lucian Wong](https://github.com/lucianwongfm)
 
-Use your voice to control Android with Skydive. Tap through apps, then dictate Chinese text and numbers in one go without changing your usual keyboard.
+**WongPilot brings Skydive to your Android phone.** Tell it what you want to get done. It reads the screen, chooses the next step and works across the apps you already use.
 
 **[Download the 5.5 APK](https://github.com/lucianwongfm/WongPilot/releases/download/v5.5/WongPilot-0.18.1-5.5.apk)**　·　[Setup guide](android/SETUP.md)　·　[简体中文](README.zh-CN.md)　·　[Privacy & permissions](SECURITY.md)　·　[Release files](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5)
 
-I asked my phone to type **12345上山打老虎**. It got as far as **12345**.
+> “Find the sunset photo I took yesterday, the one with a sailboat. Write a one-line caption for WeChat Moments and show me the draft.”
 
-That nursery rhyme became my test for WongPilot. In 5.5, I added an optional accessibility service that can write the whole line into the active text field.
+Several shots might have the same orange sky. The sailboat is the clue. Skydive can open the gallery, compare the photos and pick the one that matches. It can then open WeChat, attach that photo and write a caption. I can see the photo and the words together before deciding whether to post.
 
-WongPilot connects to Skydive through your ChatGPT account. The **app interface is primarily Simplified Chinese**. The English guide includes the actual Chinese button labels.
+**Skydive interprets your request. WongPilot lets it see and operate the phone.** As the screen changes, Skydive can check what happened and adjust its next tap, swipe or text entry. If it opens the wrong photo, for example, it can go back and look again.
+
+## What I use it for
+
+| Task | What I ask it to do |
+| --- | --- |
+| **Read stock charts and draw lines** | Open my market app, find a stock on my watchlist and switch to the daily chart. Use the app’s drawing tool to connect the last two lows and show me which points it picked. |
+| **Post to WeChat Moments** | Pick a photo that fits my description, write a short caption in my tone and prepare the post. I check the picture, wording and audience before asking it to publish. |
+| **Send WeChat messages** | Find a contact, distinguish between similar names and draft a reply that fits the conversation. I check the recipient and wording before asking it to send. |
+| **Find photos** | Look through a group of similar shots by date and visual details. “Find the one where everyone is looking at the camera.” |
+| **Catch up on email** | Find the latest message in a thread, compare it with the earlier replies and tell me what changed, what is due and who needs an answer. |
+| **Research on the web** | Open a browser, compare two product pages and tell me which differences matter for the way I plan to use them. |
+
+These are examples from my workflow. Results depend on what the app shows, which tools it offers and what Skydive can recognize. A chart annotation is for review. Keep order entry and account management manual.
 
 > [!IMPORTANT]
-> During a live session, Skydive receives the shared screen and enabled microphone audio and can act in apps you are signed into. **There is no per-app allowlist.** Keep private chats, credentials, payments and trading screens out of the session. Stay present and check drafts before sending. [How to stop and revoke access](SECURITY.md)
+> Skydive receives the shared screen and enabled microphone audio. It can act in apps you are signed into. **There is no per-app allowlist or guaranteed pause before sending or publishing.** Stay present, check the actual screen and keep sensitive messages, credentials, payments and trading accounts out of view. [How to stop and revoke access](SECURITY.md)
 
-## Two things to try
-
-| Start here | Say this | Check on your phone |
-| --- | --- | --- |
-| Calculator, cleared | “Tap 7, 8 and 9 in order. Tap each button once.” | The display should read **789**. |
-| A blank note, cursor visible | “在这里一次输入 12345上山打老虎，只留草稿，不要发送。” | Look for **12345上山打老虎** exactly once, with no extra space. |
-
-Start in a blank note. For a WeChat check, open **File Transfer Assistant** (文件传输助手) yourself and make sure the visible conversation contains no private information. The instruction to leave a draft is a request to the model. It cannot guarantee that nothing will be sent.
+WongPilot connects to Skydive through your ChatGPT account. The app interface is primarily Simplified Chinese. The [English guide](android/SETUP.md) includes the Chinese button labels and two first-run checks you can do in a blank note and Calculator.
 
 ## Will it run on my phone?
 
