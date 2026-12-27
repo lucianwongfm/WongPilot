@@ -18,6 +18,7 @@ internal class SpeechPlayback(
 
     fun start(
         length: Int,
+        timeoutMillis: Long = (5_000L + length * 150L).coerceAtMost(120_000L),
         play: (String) -> Boolean,
     ) {
         timeout?.cancel()
@@ -30,7 +31,7 @@ internal class SpeechPlayback(
         }
         timeout =
             scope.launch {
-                delay((5_000L + length * 150L).coerceAtMost(120_000L))
+                delay(timeoutMillis)
                 if (activeId == id) stop()
             }
     }

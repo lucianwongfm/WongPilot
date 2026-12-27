@@ -39,6 +39,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -122,6 +124,7 @@ internal fun Context.openBatteryOptimizationSettings() {
 private enum class SettingsPage {
     MAIN,
     VOICE_ASSISTANT,
+    VOICE_OUTPUT,
 }
 
 @Composable
@@ -173,9 +176,22 @@ internal fun SettingsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        properties =
+            ModalBottomSheetProperties(
+                securePolicy = if (page == SettingsPage.VOICE_OUTPUT) SecureFlagPolicy.SecureOn else SecureFlagPolicy.Inherit,
+            ),
         containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
     ) {
+        if (page == SettingsPage.VOICE_OUTPUT) {
+            VoiceSettingsPage(
+                ttsMode = settings.ttsMode,
+                onTtsModeChange = onTtsModeChange,
+                onBack = { page = SettingsPage.MAIN },
+                onDone = onDismiss,
+            )
+            return@ModalBottomSheet
+        }
         if (page == SettingsPage.VOICE_ASSISTANT) {
             VoiceAssistantSettingsPage(
                 settings = settings,
@@ -228,6 +244,24 @@ internal fun SettingsSheet(
             // 1b. Custom instructions
             SectionLabel("自定义指令", trailing = "下次会话生效")
             CustomInstructionsField(saved = settings.customInstructions, onChange = onCustomInstructionsChange)
+
+            BorderedCard(modifier = Modifier.clickable { page = SettingsPage.VOICE_OUTPUT }) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("语音与费用", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "徐小俏 · 情绪与强度 · 试听 · 每月预算",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text("配置 ›", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
+            }
 
             // 2. Screen control
             SectionLabel("屏幕控制")

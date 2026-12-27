@@ -1,10 +1,10 @@
-[![WongPilot brings Skydive to Android. A sunset photo with a sailboat becomes a WeChat Moments draft.](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5)
+[![WongPilot brings Skydive to Android. A sunset photo with a sailboat becomes a WeChat Moments draft.](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.6)
 
 # WongPilot by [Lucian Wong](https://github.com/lucianwongfm)
 
 **WongPilot brings Skydive to your Android phone.** Tell it what you want to get done. It reads the screen, chooses the next step and works across the apps you already use.
 
-**[Download the 5.5 APK](https://github.com/lucianwongfm/WongPilot/releases/download/v5.5/WongPilot-0.18.1-5.5.apk)**　·　[Setup guide](android/SETUP.md)　·　[简体中文](README.zh-CN.md)　·　[Privacy & permissions](SECURITY.md)　·　[Release files](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5)
+**[Download the 5.6 APK](https://github.com/lucianwongfm/WongPilot/releases/download/v5.6/WongPilot-0.18.1-5.6.apk)**　·　[Setup guide](android/SETUP.md)　·　[简体中文](README.zh-CN.md)　·　[Privacy & permissions](SECURITY.md)　·　[Release files](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.6)
 
 > “Find the sunset photo I took yesterday, the one with a sailboat. Write a one-line caption for WeChat Moments and show me the draft.”
 
@@ -30,6 +30,12 @@ These are examples from my workflow. Results depend on what the app shows, which
 
 WongPilot connects to Skydive through your ChatGPT account. The app interface is primarily Simplified Chinese. The [English guide](android/SETUP.md) includes the Chinese button labels and two first-run checks you can do in a blank note and Calculator.
 
+## New in 5.6 · Voice replies
+
+When I ask “Did you find the photo?”, I want to hear the answer while I look at the pictures. **Xu Xiaoqiao (徐小俏)** can read a reply in a warm, calm or upbeat voice. Auto picks a tone from the words in the reply. You can preview the same line at three levels of expression.
+
+Cloud speech starts **off**. Enabling it sends the text to be read to Alibaba Cloud Model Studio in Beijing using your own key. Previews count toward usage. The app estimates daily and monthly costs and checks a local budget before each request. [Set up the voice and review costs](android/SETUP.md#voice-replies) · [What leaves the phone](SECURITY.md)
+
 ## Will it run on my phone?
 
 I tested 5.5 on a [Samsung Galaxy S26 Ultra (SM-S9480)](https://www.samsung.com/hk/support/model/SM-S9480LBITGY/) with **Android 17 / One UI 9.0**, using the **main display**, Shizuku and the optional input service. That is one working setup. Other models and ROMs are unverified.
@@ -38,7 +44,7 @@ I tested 5.5 on a [Samsung Galaxy S26 Ultra (SM-S9480)](https://www.samsung.com/
 | --- | --- |
 | Install the APK | Android 7.0 (API 24) or later. The APK includes ARM64, ARMv7, x86 and x86-64 libraries. |
 | Control the main screen via Shizuku | Android 11 (API 30) or later, Shizuku running and WongPilot authorized. |
-| Use the 5.5 Chinese + number input path | **Android 13 (API 33) or later**, Shizuku on the main screen, the optional service enabled and a compatible text editor. |
+| Enter Chinese and numbers together | **Android 13 (API 33) or later**, Shizuku on the main screen, the optional service enabled and a compatible text editor. |
 | Speak and share a screen | A working microphone, H.264 screen encoding, a stable internet connection and a ChatGPT account with Skydive access and available usage. |
 | Storage and memory | APK download is about 56.5 MiB. Leave extra space for installation. No measured minimum RAM or specific chipset requirement. |
 
@@ -61,7 +67,7 @@ For this workflow, start with **Android 13+**. The APK installation floor alone 
 
 ## Source and credits
 
-[Build from source](BUILDING.md) · [5.5 notes and checksums](CHANGELOG.md) · [Report a reproducible issue](https://github.com/lucianwongfm/WongPilot/issues)
+[Build from source](BUILDING.md) · [5.6 notes and checksums](CHANGELOG.md) · [Report a reproducible issue](https://github.com/lucianwongfm/WongPilot/issues)
 
 Based on Ivan Malison’s [Freefall v0.18.1 for Android](https://github.com/colonelpanic8/freefall/tree/v0.18.1/android). [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 

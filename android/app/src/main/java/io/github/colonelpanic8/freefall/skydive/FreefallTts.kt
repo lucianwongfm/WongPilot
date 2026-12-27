@@ -10,11 +10,14 @@ import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.annotation.RequiresApi
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Holds at most one active audio-focus grant and releases it cleanly when speech ends. */
 internal class AudioFocusLease(
@@ -46,9 +49,13 @@ internal class FreefallTts(
     private var ready = false
     private var closed = false
     private var latest: String? = null
+    private val settings by lazy { VoiceSettings(app) }
+    private val cloud by lazy { CloudVoice(VoiceBudget(app), api::stream) }
+    private var cloudJob: Job? = null
+    private var pendingSystemId: String? = null
     private val focus = AudioFocusLease(::requestAudioFocus)
     private val playback =
-        SpeechPlayback(scope, { withEngine { stop() } }) { speaking ->
+        SpeechPlayback(scope, ::stopOutput) { speaking ->
             if (speaking) focus.acquire() else focus.release()
             onSpeakingChanged(speaking)
         }
@@ -61,18 +68,70 @@ internal class FreefallTts(
             .build()
 
     @MainThread
-    fun speak(rawText: String) {
+    fun preview() {
+        speak("好啦，找到了！你想先看看照片，还是先听听今天的安排？", allowCloud = true)
+    }
+
+    @MainThread
+    fun speak(
+        rawText: String,
+        allowCloud: Boolean = false,
+    ) {
         val text = rawText.replace(Regex("\\s+"), " ").trim()
         if (closed || text.isEmpty() || (latest == text && activeId != null)) return
+        if (activeId != null) stopOutput()
         latest = text
+        val options = if (allowCloud) runCatching { settings.read() }.getOrNull() else null
+        if (options?.enabled != true) {
+            playback.start(text.length) { id -> playSystem(text, id) }
+            return
+        }
+        // Keep one microphone gate across the network wait, playback and any system fallback.
+        playback.start(text.length, timeoutMillis = (25_000L + text.length * 500L).coerceAtMost(180_000L)) { id ->
+            cloudJob =
+                scope.launch {
+                    val result =
+                        try {
+                            withContext(Dispatchers.IO) {
+                                cloud.play(text, options, settings::key, StreamingVoicePlayer(attributes))
+                            }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            // Output may already have started. Do not replay on an unexpected player error.
+                            VoiceResult(false, "语音播放异常，未重读")
+                        }
+                    if (closed || activeId != id) return@launch
+                    settings.recordStatus(result.status)
+                    if (!result.useSystem || !playSystem(text, id)) playback.finished(id)
+                }
+            true
+        }
+    }
+
+    private fun playSystem(
+        text: String,
+        id: String,
+    ): Boolean {
         if (ready) {
-            play(text)
-        } else if (engine == null) {
+            return runCatching { engine?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS }
+                .getOrDefault(false)
+        }
+        pendingSystemId = id
+        if (engine == null) {
             engine =
                 runCatching {
                     TextToSpeech(app) { status -> scope.launch { initialize(status) } }
                 }.onFailure { Log.w(TAG, "TTS initialization failed", it) }.getOrNull()
         }
+        return engine != null
+    }
+
+    private fun stopOutput() {
+        cloudJob?.cancel()
+        cloudJob = null
+        pendingSystemId = null
+        if (ready) withEngine { stop() }
     }
 
     @MainThread
@@ -150,11 +209,13 @@ internal class FreefallTts(
 
     private fun initialize(status: Int) {
         val current = engine ?: return
+        val id = pendingSystemId
+        pendingSystemId = null
         if (status != TextToSpeech.SUCCESS || current.setAudioAttributes(attributes) != TextToSpeech.SUCCESS) {
             Log.w(TAG, "TTS unavailable")
             withEngine { shutdown() }
             engine = null
-            latest = null
+            playback.finished(id)
             return
         }
         current.setOnUtteranceProgressListener(
@@ -180,17 +241,11 @@ internal class FreefallTts(
             },
         )
         ready = true
-        latest?.let(::play)
-    }
-
-    private fun play(text: String) {
-        playback.start(text.length) { id ->
-            runCatching { engine?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS }
-                .getOrDefault(false)
-        }
+        if (id != null && id == activeId && !playSystem(latest.orEmpty(), id)) playback.finished(id)
     }
 
     private companion object {
         const val TAG = "FreefallTts"
+        val api by lazy { QwenSpeechApi() }
     }
 }

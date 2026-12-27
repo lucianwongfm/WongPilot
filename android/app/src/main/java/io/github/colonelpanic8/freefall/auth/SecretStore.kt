@@ -20,6 +20,8 @@ open class SecretStore(
 ) {
     private val prefs = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
+    internal fun contains(name: String): Boolean = prefs.contains(name)
+
     open fun read(name: String): String? {
         val stored = prefs.getString(name, null) ?: return null
         return try {

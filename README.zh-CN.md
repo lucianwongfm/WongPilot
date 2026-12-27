@@ -1,10 +1,10 @@
-[![WongPilot 把 Skydive 带到安卓手机上。从相册里找出有帆船的日落照，再配文写成朋友圈草稿。](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5)
+[![WongPilot 把 Skydive 带到安卓手机上。从相册里找出有帆船的日落照，再配文写成朋友圈草稿。](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.6)
 
 # WongPilot by [Lucian Wong](https://github.com/lucianwongfm)
 
 **我用 WongPilot 把 Skydive 搬到了安卓手机上。** 我说想办成什么事，它看着手机画面，自己判断下一步该去哪、该点什么，还能在几个应用之间来回切换。
 
-**[下载 5.5 安装包](https://github.com/lucianwongfm/WongPilot/releases/download/v5.5/WongPilot-0.18.1-5.5.apk)**　·　[安装与故障排查](android/SETUP.zh-CN.md)　·　[English](README.md)　·　[隐私与权限](SECURITY.md#中文说明)　·　[发布页](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5)
+**[下载 5.6 安装包](https://github.com/lucianwongfm/WongPilot/releases/download/v5.6/WongPilot-0.18.1-5.6.apk)**　·　[安装与故障排查](android/SETUP.zh-CN.md)　·　[English](README.md)　·　[隐私与权限](SECURITY.md#中文说明)　·　[发布页](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.6)
 
 > “帮我找昨天拍的那张日落，海面上有条帆船的。配一句话，写成朋友圈草稿，先给我看看。”
 
@@ -30,6 +30,12 @@
 
 WongPilot 通过你的 ChatGPT 账号连接 Skydive，界面以简体中文为主。首次使用，可以对照[中文安装指南](android/SETUP.zh-CN.md)，先在空白便签和计算器里试一下。
 
+## 5.6 新增语音回复
+
+翻相册时，我问一句「那张有帆船的照片找到了吗？」，就能边看照片边听回答。现在可以选用**徐小俏**来朗读。自动模式会根据回复里的关键词调整语气，找到照片时轻快些，需要我核对内容时沉稳些。也可以固定用温柔、沉稳或轻快的声音，用同一句话试听三档情绪强度。
+
+云端语音**默认关闭**。开启后，待朗读的文字会通过你自己的密钥发送给阿里云百炼北京区。试听也会消耗额度。应用会显示今日和本月的费用估算，每次合成前先检查本机预算。[设置语音与费用](android/SETUP.zh-CN.md#徐小俏云端语音) · [隐私与权限](SECURITY.md#中文说明)
+
 ## 手机配置
 
 我用的是[三星 Galaxy S26 Ultra（SM-S9480）](https://www.samsung.com/hk/support/model/SM-S9480LBITGY/)，系统为 **Android 17 / One UI 9.0**。5.5 在这台手机上通过 Shizuku 操作主屏，并开启了辅助输入。其他机型和系统版本仍需实测。
@@ -38,7 +44,7 @@ WongPilot 通过你的 ChatGPT 账号连接 Skydive，界面以简体中文为�
 | --- | --- |
 | 安装 APK | Android 7.0（API 24）起。包含 ARM64、ARMv7、x86、x86-64 原生库。 |
 | 用 Shizuku 操作主屏 | Android 11（API 30）起。Shizuku 已运行，且单独授权给 WongPilot。 |
-| 使用 5.5 中文和数字混输 | **Android 13（API 33）起**，通过 Shizuku 操作主屏，开启辅助输入，输入框支持系统输入连接。 |
+| 中文和数字混输 | **Android 13（API 33）起**，通过 Shizuku 操作主屏，开启辅助输入，输入框支持系统输入连接。 |
 | 语音和共享画面 | 麦克风、可用的 H.264 屏幕编码器、稳定网络，以及有 Skydive 使用权限和剩余额度的 ChatGPT 账号。 |
 | 存储和内存 | APK 约 56.5 MiB，安装时需额外空间。没有测出最低内存或指定芯片门槛。 |
 

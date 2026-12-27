@@ -2,13 +2,13 @@
 
 [English overview](../README.md) · [简体中文](SETUP.zh-CN.md) · [Permissions and data](../SECURITY.md)
 
-Use an unlocked phone running **Android 13 or later** for the complete 5.5 workflow. You need internet access and a ChatGPT account with access to Skydive. The labels below match the Chinese interface. This guide uses the physical display. No computer, root access or keyboard change is needed on a phone that supports Shizuku wireless startup.
+Use an unlocked phone running **Android 13 or later** for the complete 5.6 workflow. You need internet access and a ChatGPT account with access to Skydive. The labels below match the Chinese interface. This guide uses the physical display. No computer, root access or keyboard change is needed on a phone that supports Shizuku wireless startup.
 
 ## 1. Get the right package
 
-Download **WongPilot-0.18.1-5.5.apk** from [v5.5](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5). The source archives are for developers. Check the [file digest and signing certificate](../CHANGELOG.md) before installing. The app icon has a gold W and a light arrow.
+Download **WongPilot-0.18.1-5.6.apk** from [v5.6](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.6). The source archives are for developers. Check the [file digest and signing certificate](../CHANGELOG.md) before installing. The app icon has a gold W and a light arrow.
 
-Existing 5.4 users can choose **Update**. If Android reports a signature conflict, cancel and check the source. Uninstalling or clearing storage removes local settings. Never turn off device-wide protection to make an installation work. If you granted temporary installer permission, remove it afterwards.
+Existing 5.5 users can choose **Update**. If Android reports a signature conflict, cancel and check the source. Uninstalling or clearing storage removes local settings. Never turn off device-wide protection to make an installation work. If you granted temporary installer permission, remove it afterwards.
 
 ## 2. Start Shizuku and grant access
 
@@ -49,6 +49,16 @@ Open a blank note with no personal data. To invoke WongPilot directly over the n
 Wait for **正在聆听**. Say “在当前输入框一次输入 12345上山打老虎，只留草稿，不要发送。” Check for exactly one copy. End the session with the red stop button or **结束会话** and inspect **手机操作**. The line **输入文字 · 辅助输入已核对** means the editor reported the expected local insertion. It cannot verify a recipient or delivery.
 
 If you want to try taps too, clear Calculator, start a new session and ask it to tap **7**, **8**, **9** in order. Check for **789**. End the session before switching to anything private.
+
+## Voice replies
+
+Xu Xiaoqiao (徐小俏) is optional. You can keep using your system voice. End screen sharing before entering a key. Go to **设置 → 语音与费用**, turn on **徐小俏 · 云端语音**, and choose **始终** for main-screen replies. Enter your [Beijing API key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key). A blank workspace ID uses the public trial endpoint and still consumes quota. For a dedicated endpoint, enter just the workspace ID. Cloud speech sends the text to be read to Model Studio, including any personal information in the reply.
+
+To use only free credits, first open **查看百炼免费额度** and find `qwen-audio-3.1-tts-flash`. Check that credits are available and the free-tier-only switch is active before you preview. Charges may apply otherwise.
+
+Try **自动** and **自然**, then tap **保存并试听**. Check **最近播报** below the settings to see which voice played. Automatic mode selects a tone from keywords in the reply. Lock-screen replies, stop notices and replies over 400 UTF-16 units use system speech. So do replies whose first audio chunk times out. Interrupted audio is never replayed automatically.
+
+Previews count toward usage. The default monthly budget is ¥10. Set it to zero to stop cloud synthesis. The device reserves estimated costs at [Beijing list prices](https://help.aliyun.com/zh/model-studio/model-pricing) before each request, then reconciles against the final usage event. Missing receipts keep the estimate in the local calendar month's total. Free credits and usage elsewhere are excluded. The bill can exceed this estimate. Check the [Model Studio quota page](https://bailian.console.aliyun.com/cn-beijing/costing-balance/free-quota) for `qwen-audio-3.1-tts-flash`, expiry and free-tier-only protection. See [privacy and revocation](../SECURITY.md).
 
 ## Troubleshooting
 

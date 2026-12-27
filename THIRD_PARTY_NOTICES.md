@@ -1,11 +1,11 @@
-# WongPilot 5.5 · Third-party notices
+# WongPilot 5.6 · Third-party notices
 
-These notices accompany the WongPilot 5.5 Android sources and release APK
-(`0.18.1-tap.5.5`, build `3011`). Keep this document with the binary when
+These notices accompany the WongPilot 5.6 Android sources and release APK
+(`0.18.1-tap.5.6`, build `3012`). Keep this document with the binary when
 redistributing it. The MIT license for the Android client is reproduced below.
 Each dependency retains its own license.
 
-本文件随 WongPilot 5.5 安卓源码和安装包分发。再次分发安装包时请保留本文件。
+本文件随 WongPilot 5.6 安卓源码和安装包分发。再次分发安装包时请保留本文件。
 客户端沿用 Freefall 的 MIT 许可，各依赖遵循各自的许可。下文保留英文许可正文。
 
 - [Freefall Android](#freefall-android)

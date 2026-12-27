@@ -298,8 +298,11 @@ internal class AndroidSkydiveSession(
         syncMicrophone()
     }
 
-    private fun speakIfEnabled(text: String) {
-        if (!connecting && !stopped && shouldSpeakReply()) tts.speak(text)
+    private fun speakIfEnabled(
+        text: String,
+        allowCloud: Boolean = false,
+    ) {
+        if (!connecting && !stopped && shouldSpeakReply()) tts.speak(text, allowCloud)
     }
 
     private fun shouldSpeakReply(): Boolean =
@@ -710,7 +713,7 @@ internal class AndroidSkydiveSession(
     override suspend fun showReply(text: String?) {
         val clean = text?.trim()?.takeIf { it.isNotEmpty() } ?: return
         withContext(Dispatchers.Main.immediate) {
-            speakIfEnabled(clean)
+            speakIfEnabled(clean, allowCloud = power.isInteractive && !keyguard.isKeyguardLocked && !keyguard.isDeviceLocked)
             if (Build.VERSION.SDK_INT >= 26 && overlayProblem == null) {
                 ensureHudOverlay()?.showReplyPeek(clean)
             }
