@@ -1,14 +1,16 @@
 [![WongPilot 5.5 安卓语音控制，示例草稿为 12345上山打老虎](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5)
 
-# WongPilot 安卓语音助手
+# WongPilot by [Lucian Wong](https://github.com/lucianwongfm)
+
+用语音让 Skydive 操作安卓手机。在当前应用里连续点击，把中文和数字一次说完、一起打出来，平时照常用自己的键盘。
 
 **[下载 5.5 安装包](https://github.com/lucianwongfm/WongPilot/releases/download/v5.5/WongPilot-0.18.1-5.5.apk)**　·　[安装与故障排查](android/SETUP.zh-CN.md)　·　[English](README.md)　·　[隐私与权限](SECURITY.md#中文说明)　·　[发布页](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5)
 
 我让手机打一句「**12345上山打老虎**」，结果它只打出了「**12345**」。
 
-后来，这句儿歌就成了我每次改完都要试的口令。我想要的很简单，手机停在哪个应用里，我说一句，它就能在眼前的输入框把整句话打完，平时还用我自己的键盘。5.5 为此加了一个可选的无障碍辅助输入服务。
+后来，这句儿歌就成了我每次改完都要试的口令。为了让手机把整句话写进当前输入框，我在 5.5 版加了一个可选的无障碍辅助输入服务。
 
-我在 Ivan Malison 的 [Freefall 安卓客户端](https://github.com/colonelpanic8/freefall/tree/v0.18.1/android) 基础上做了 WongPilot。它通过你的 ChatGPT 账号连接 Skydive，应用界面以简体中文为主。
+WongPilot 通过你的 ChatGPT 账号连接 Skydive，应用界面以简体中文为主。
 
 > [!IMPORTANT]
 > 在线会话会把共享画面和开启的麦克风音频传给 Skydive，助手可以操作已经登录的应用。**当前没有应用白名单。** 避开私人聊天、密码、验证码、支付和交易页面。请留在屏幕前，核对收件人和草稿后再自行发送。[如何停止和撤销授权](SECURITY.md#中文说明)
@@ -51,6 +53,10 @@
 - **连续点击**。在「手机操作」中能看到每一步的派发状态、耗时和拒绝原因。派发成功后，仍要看实际画面是否符合预期。
 - **中文草稿**。符合条件时，把单条指令里的汉字和数字一起交给当前输入框，再检查光标和周边内容。若结果无法确认，先看已有草稿再决定是否补写。纯数字沿用原来的输入方式。
 
+## 源码与致谢
+
 [源码构建](BUILDING.md) · [版本和校验值](CHANGELOG.md) · [反馈问题](https://github.com/lucianwongfm/WongPilot/issues)
 
-[Lucian Wong](https://github.com/lucianwongfm) 基于 Ivan Malison 的 [Freefall v0.18.1](https://github.com/colonelpanic8/freefall/tree/v0.18.1/android) 独立修改。保留[上游 MIT 许可](LICENSE)和[第三方声明](THIRD_PARTY_NOTICES.md)。本项目由社区独立维护，与 OpenAI、三星、腾讯及上游维护者无官方隶属或背书关系。Skydive 的开放范围、使用额度和条款由服务提供方决定。
+基于 Ivan Malison 的 [Freefall v0.18.1 安卓客户端](https://github.com/colonelpanic8/freefall/tree/v0.18.1/android) 开发。[MIT 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
+
+WongPilot 由社区独立维护，与 OpenAI、三星、腾讯及上游维护者无官方隶属或背书关系。Skydive 的开放范围、使用额度和条款由服务提供方决定。

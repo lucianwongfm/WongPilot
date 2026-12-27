@@ -1,14 +1,16 @@
 [![WongPilot 5.5 — Voice control for Android. A draft reads 12345上山打老虎.](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5)
 
-# WongPilot for Android
+# WongPilot by [Lucian Wong](https://github.com/lucianwongfm)
+
+Use your voice to control Android with Skydive. Tap through apps, then dictate Chinese text and numbers in one go without changing your usual keyboard.
 
 **[Download the 5.5 APK](https://github.com/lucianwongfm/WongPilot/releases/download/v5.5/WongPilot-0.18.1-5.5.apk)**　·　[Setup guide](android/SETUP.md)　·　[简体中文](README.zh-CN.md)　·　[Privacy & permissions](SECURITY.md)　·　[Release files](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.5)
 
 I asked my phone to type **12345上山打老虎**. It got as far as **12345**.
 
-That little nursery rhyme became my test for WongPilot. I wanted to speak one sentence, watch it appear in the app I was already using, and keep my usual keyboard. Version 5.5 adds an optional Android accessibility input service for exactly that.
+That nursery rhyme became my test for WongPilot. In 5.5, I added an optional accessibility service that can write the whole line into the active text field.
 
-WongPilot is my Android fork of [Ivan Malison’s Freefall](https://github.com/colonelpanic8/freefall/tree/v0.18.1/android). It connects to Skydive through your ChatGPT account. The **app interface is primarily Simplified Chinese**. The English guide includes the actual Chinese button labels.
+WongPilot connects to Skydive through your ChatGPT account. The **app interface is primarily Simplified Chinese**. The English guide includes the actual Chinese button labels.
 
 > [!IMPORTANT]
 > During a live session, Skydive receives the shared screen and enabled microphone audio and can act in apps you are signed into. **There is no per-app allowlist.** Keep private chats, credentials, payments and trading screens out of the session. Stay present and check drafts before sending. [How to stop and revoke access](SECURITY.md)
@@ -45,7 +47,7 @@ For this workflow, start with **Android 13+**. The APK installation floor alone 
 
 [Full first-run walkthrough, Samsung permissions and troubleshooting →](android/SETUP.md)
 
-## What changed from Freefall
+## What I changed in WongPilot
 
 - **Main-screen sessions.** Voice activation can return you to the app in front of you. Actions use refreshed screen references, including after sleep. Stale commands are discarded.
 - **Consecutive taps.** Action history distinguishes an input being dispatched from seeing the expected result. You can inspect timing, rejected actions and dependencies in **手机操作**.
@@ -55,4 +57,6 @@ For this workflow, start with **Android 13+**. The APK installation floor alone 
 
 [Build from source](BUILDING.md) · [5.5 notes and checksums](CHANGELOG.md) · [Report a reproducible issue](https://github.com/lucianwongfm/WongPilot/issues)
 
-Independent community project by [Lucian Wong](https://github.com/lucianwongfm), based on [Freefall v0.18.1](https://github.com/colonelpanic8/freefall/tree/v0.18.1/android) by Ivan Malison. [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md). No affiliation with or endorsement by OpenAI, Samsung, Tencent or the upstream maintainers. Skydive access, availability and terms are controlled by the service provider.
+Based on Ivan Malison’s [Freefall v0.18.1 for Android](https://github.com/colonelpanic8/freefall/tree/v0.18.1/android). [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+WongPilot is an independent community project. It has no affiliation with or endorsement from OpenAI, Samsung, Tencent or the upstream maintainers. The provider controls Skydive access, availability and terms.
