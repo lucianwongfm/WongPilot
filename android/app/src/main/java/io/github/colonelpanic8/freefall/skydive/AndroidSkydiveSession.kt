@@ -190,6 +190,7 @@ internal class AndroidSkydiveSession(
     override val tapInFlight get() = tracksTaps && inputGeneration % 2L != 0L
 
     override val tracksTaps get() = tracksPhoneTaps(backend, isDetached, television)
+    override val throttledCapture get() = !isDetached && !television && backend == "independent"
     override val tapGeneration get() = inputGeneration
     override val mainFrameTimes = MainFrameTimes(::frameClocks)
     override val framePublished get() = frameAfterInput
@@ -198,7 +199,7 @@ internal class AndroidSkydiveSession(
     private var startMainMic = false
 
     override fun requestMainFrame() {
-        if (mainScreen && !stopped) frameRequests.trySend(Unit)
+        if (mainScreen && !throttledCapture && !stopped) frameRequests.trySend(Unit)
     }
 
     override suspend fun awaitScreenStart() {
@@ -430,7 +431,7 @@ internal class AndroidSkydiveSession(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: CaptureRejected) {
-                if (error.secure) throw SkydiveFailure("The current app protects its screen from capture.")
+                if (error.secure) throw SkydiveFailure("当前应用保护屏幕内容，无法截取画面。")
                 problems += "${candidate.name} refused screen capture."
             } catch (error: Exception) {
                 val detail = error.message?.takeIf { it.isNotBlank() } ?: "Screen capture failed."
@@ -439,6 +440,9 @@ internal class AndroidSkydiveSession(
             } finally {
                 if (!::route.isInitialized) withContext(NonCancellable) { runCatching { candidate.release() } }
             }
+        }
+        if (!detached && routes.singleOrNull()?.name == "independent") {
+            throw SkydiveFailure("独立模式无法读取主屏。请解锁手机，检查「WongPilot 独立控制」已连接，再从普通页面启动。")
         }
         throw SkydiveFailure("Freefall could not read the screen. ${problems.joinToString(" ")}")
     }
@@ -514,6 +518,14 @@ internal class AndroidSkydiveSession(
                         } catch (error: CancellationException) {
                             throw error
                         } catch (error: CaptureRejected) {
+                            if (throttledCapture) {
+                                tapFrame = null
+                                mainFrameTimes.clear()
+                                frameFor = null
+                                if (displayToken != background || stopped) continue
+                                if (error.secure) throw SkydiveFailure("当前应用保护屏幕内容，已停止共享。")
+                                if (missedFrame) throw SkydiveFailure("独立控制未能读取主屏。请检查服务已连接，解锁后重新唤醒。")
+                            }
                             if (error.secure) throw SkydiveFailure("This app protects its screen from capture.")
                             if (missedFrame) throw SkydiveFailure("Portal refused two consecutive screen captures.")
                             missedFrame = true
@@ -578,11 +590,12 @@ internal class AndroidSkydiveSession(
                     val period =
                         when {
                             television -> 333L
+                            throttledCapture -> 355L
                             backend == "portal" -> 400L
                             else -> 100L
                         }
                     val remaining = period - (SystemClock.elapsedRealtime() - started)
-                    if (mainScreen && remaining > 0L) {
+                    if (mainScreen && !throttledCapture && remaining > 0L) {
                         withTimeoutOrNull(remaining) { frameRequests.receive() }
                     } else {
                         delay(remaining)
@@ -1014,6 +1027,14 @@ internal fun formatScreenControlFailure(
     val detail = error.detail.trim().ifBlank { "unknown error" }
     val isShizuku = routeName == "shizuku" || routeName == "shizuku-virtual"
     return when {
+        routeName == "independent" && error.dispatched -> {
+            "无法确认无障碍操作结果。请先检查当前画面，避免重复操作。"
+        }
+
+        routeName == "independent" -> {
+            "无障碍操作未派发。请检查主屏、独立控制和辅助输入服务，再重新下达指令。"
+        }
+
         isShizuku && error.dispatched -> {
             "Screen control could not finish the gesture ($detail). Check the screen, and restart Shizuku if taps keep failing."
         }

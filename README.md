@@ -1,10 +1,12 @@
-[![WongPilot brings Skydive to Android. A sunset photo with a sailboat becomes a WeChat Moments draft.](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.6)
+[![WongPilot brings Skydive to Android. A sunset photo with a sailboat becomes a WeChat Moments draft.](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.7)
 
 # WongPilot by [Lucian Wong](https://github.com/lucianwongfm)
 
 **WongPilot brings Skydive to your Android phone.** Tell it what you want to get done. It reads the screen, chooses the next step and works across the apps you already use.
 
-**[Download the 5.6 APK](https://github.com/lucianwongfm/WongPilot/releases/download/v5.6/WongPilot-0.18.1-5.6.apk)**　·　[Setup guide](android/SETUP.md)　·　[简体中文](README.zh-CN.md)　·　[Privacy & permissions](SECURITY.md)　·　[Release files](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.6)
+**[Download the 5.7 APK](https://github.com/lucianwongfm/WongPilot/releases/download/v5.7/WongPilot-0.18.1-5.7.apk)**　·　[Setup guide](android/SETUP.md)　·　[简体中文](README.zh-CN.md)　·　[Privacy & permissions](SECURITY.md)　·　[Release files](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.7)
+
+**New in 5.7** · On Android 13+, [Independent mode](android/SETUP.md#independent-mode) lets you control your unlocked phone without Shizuku or wireless debugging. After a reboot, unlock the phone, let Android reconnect the service and wake WongPilot as usual.
 
 > “Find the sunset photo I took yesterday, the one with a sailboat. Write a one-line caption for WeChat Moments and show me the draft.”
 
@@ -30,7 +32,7 @@ These are examples from my workflow. Results depend on what the app shows, which
 
 WongPilot connects to Skydive through your ChatGPT account. The app interface is primarily Simplified Chinese. The [English guide](android/SETUP.md) includes the Chinese button labels and two first-run checks you can do in a blank note and Calculator.
 
-## New in 5.6 · Voice replies
+## Voice replies and cost controls
 
 When I ask “Did you find the photo?”, I want to hear the answer while I look at the pictures. **Xu Xiaoqiao (徐小俏)** can read a reply in a warm, calm or upbeat voice. Auto picks a tone from the words in the reply. You can preview the same line at three levels of expression.
 
@@ -38,24 +40,29 @@ Cloud speech starts **off**. Enabling it sends the text to be read to Alibaba Cl
 
 ## Will it run on my phone?
 
-I tested 5.5 on a [Samsung Galaxy S26 Ultra (SM-S9480)](https://www.samsung.com/hk/support/model/SM-S9480LBITGY/) with **Android 17 / One UI 9.0**, using the **main display**, Shizuku and the optional input service. That is one working setup. Other models and ROMs are unverified.
+My phone is a [Samsung Galaxy S26 Ultra (SM-S9480)](https://www.samsung.com/hk/support/model/SM-S9480LBITGY/) running **Android 17 / One UI 9.0**. Other devices and Android variants may handle accessibility permissions and background services differently.
 
 | Capability | Requirement |
 | --- | --- |
 | Install the APK | Android 7.0 (API 24) or later. The APK includes ARM64, ARMv7, x86 and x86-64 libraries. |
+| Independent mode | **Android 13 (API 33) or later**, an unlocked main screen and the **WongPilot 独立控制** accessibility service. |
 | Control the main screen via Shizuku | Android 11 (API 30) or later, Shizuku running and WongPilot authorized. |
-| Enter Chinese and numbers together | **Android 13 (API 33) or later**, Shizuku on the main screen, the optional service enabled and a compatible text editor. |
+| Enter Chinese and numbers together | Android 13+ in either main-screen mode, **WongPilot 辅助输入** enabled and a compatible text editor. |
 | Speak and share a screen | A working microphone, H.264 screen encoding, a stable internet connection and a ChatGPT account with Skydive access and available usage. |
 | Storage and memory | APK download is about 56.5 MiB. Leave extra space for installation. No measured minimum RAM or specific chipset requirement. |
 
-For this workflow, start with **Android 13+**. The APK installation floor alone does not establish feature support. Manufacturer restrictions on debugging, background services or accessibility can affect setup. Check the actual Android API and available settings on Huawei, Honor and other devices. Systems without Android APK support cannot run this build.
+On Huawei, Honor and other phones, check that the system supports Android APKs, the required Android APIs and the services you want to enable.
 
 ## Set up main-screen voice control
 
-1. [Install and start Shizuku](https://shizuku.rikka.app/guide/setup/). Approve WongPilot when prompted. Sign in with **用设备码登录** and grant microphone access.
-2. Select **此手机**. Under **屏幕控制**, choose **优先用 Shizuku** and turn off **虚拟屏幕（实验性）**. Under **语音助手**, turn off **免提虚拟屏幕**. Turn on **实时麦克风**.
-3. For mixed Chinese text, open **屏幕控制 → WongPilot 辅助输入 → 无障碍设置**. Enable the service only if you trust the APK. Check that WongPilot shows **已开启**. [If Android blocks the switch](android/SETUP.md#restricted-settings)
-4. Tap **共享屏幕** or select WongPilot as your default digital assistant and use the system assistant gesture. Wait for **正在聆听**. The **虚拟屏助手** button starts a separate display.
+1. Sign in with **用设备码登录**. Select **此手机** (this phone), grant microphone access and turn on **实时麦克风**.
+2. Open **⚙ → 屏幕控制 → 无障碍独立模式**. Enhanced mode stays selected until you switch. WongPilot remembers your choice.
+3. Tap **无障碍设置** and review the permissions. Enable **WongPilot 独立控制** for screen capture, window checks and gestures. For typing, also enable **WongPilot 辅助输入** so it can read and edit the active field. Keep your usual keyboard. You don’t need TalkBack. [If Android blocks the switch](android/SETUP.md#restricted-settings)
+4. Tap **共享主屏并聆听**, or set WongPilot as your default digital assistant and use your usual assistant gesture. Speak when you see **正在聆听**. Tap the red stop button when done.
+
+**After a restart**, look for **已连接** (connected) in WongPilot. If Android disabled a service, re-enable it in Accessibility. Independent mode needs internet access for Skydive. Screen capture limits may slow repeated taps.
+
+**For a virtual display or lock-screen use**, end your session, switch to **增强模式** (Enhanced mode) and [start Shizuku](https://shizuku.rikka.app/guide/setup/). Your previous Shizuku, Portal and virtual display preferences are preserved.
 
 [Full first-run walkthrough, Samsung permissions and troubleshooting →](android/SETUP.md)
 
@@ -63,11 +70,11 @@ For this workflow, start with **Android 13+**. The APK installation floor alone 
 
 - **Main-screen sessions.** Voice activation can return you to the app in front of you. Actions use refreshed screen references, including after sleep. Stale commands are discarded.
 - **Consecutive taps.** Action history distinguishes an input being dispatched from seeing the expected result. You can inspect timing, rejected actions and dependencies in **手机操作**.
-- **Chinese drafts.** On eligible fields, one command containing Han characters can submit the entire string through Android’s input connection. The client checks the surrounding text and cursor. If the outcome is uncertain, inspect the draft before retrying. Numeric-only commands keep their existing path.
+- **Chinese drafts.** On eligible fields, one command containing Han characters can submit the entire string through Android’s input connection. The client checks the surrounding text and cursor. If the outcome is uncertain, inspect the draft before retrying.
 
 ## Source and credits
 
-[Build from source](BUILDING.md) · [5.6 notes and checksums](CHANGELOG.md) · [Report a reproducible issue](https://github.com/lucianwongfm/WongPilot/issues)
+[Build from source](BUILDING.md) · [5.7 notes and checksums](CHANGELOG.md) · [Report a reproducible issue](https://github.com/lucianwongfm/WongPilot/issues)
 
 Based on Ivan Malison’s [Freefall v0.18.1 for Android](https://github.com/colonelpanic8/freefall/tree/v0.18.1/android). [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 

@@ -23,6 +23,8 @@ import io.github.colonelpanic8.freefall.auth.ChatGptAccountStore
 import io.github.colonelpanic8.freefall.auth.ChatGptSignIn
 import io.github.colonelpanic8.freefall.auth.SignInState
 import io.github.colonelpanic8.freefall.auth.SubscriptionAccess
+import io.github.colonelpanic8.freefall.control.IndependentControlService
+import io.github.colonelpanic8.freefall.control.IndependentTransport
 import io.github.colonelpanic8.freefall.control.PortalClient
 import io.github.colonelpanic8.freefall.control.PortalCommand
 import io.github.colonelpanic8.freefall.control.PortalHealth
@@ -32,8 +34,10 @@ import io.github.colonelpanic8.freefall.control.ScreenPrimitives
 import io.github.colonelpanic8.freefall.control.ScreenRouteStatus
 import io.github.colonelpanic8.freefall.control.ShizukuControlHost
 import io.github.colonelpanic8.freefall.control.ShizukuRouteTracker
+import io.github.colonelpanic8.freefall.control.isIndependentControlEnabled
 import io.github.colonelpanic8.freefall.data.FreefallSettings
 import io.github.colonelpanic8.freefall.data.TtsMode
+import io.github.colonelpanic8.freefall.data.phonePlan
 import io.github.colonelpanic8.freefall.notifications.FreefallNotificationListener
 import io.github.colonelpanic8.freefall.service.FreefallService
 import io.github.colonelpanic8.freefall.service.NotificationSnapshot
@@ -87,6 +91,7 @@ internal data class SessionProfile(
     val forceTts: Boolean,
     val headset: HeadsetRequest? = null,
     val tv: PairedTv? = null,
+    val independentControl: Boolean = false,
 ) {
     /** Shares something other than the phone's own screen, so Freefall can stay open or the phone can lock. */
     val detached get() = virtualDisplay || tv != null
@@ -208,15 +213,44 @@ class FreefallController(
 
     init {
         shizukuHost?.setOnAccessChanged(::refreshScreenControl)
+        if (Build.VERSION.SDK_INT >= 33) {
+            scope.launch {
+                IndependentControlService.live.collect {
+                    if (settings.current.independentControl) refreshScreenControl()
+                }
+            }
+        }
         val cues = AssistantCueTracker()
         val player = AssistantCuePlayer()
         scope.launch { mutableSession.collect { state -> cues.next(state)?.let(player::play) } }
     }
 
+    fun setIndependentControl(enabled: Boolean) {
+        if (current != null || (enabled && Build.VERSION.SDK_INT < 33) || enabled == settings.current.independentControl) return
+        clearErrorBanner()
+        settings.setIndependentControl(enabled)
+        FreefallNotificationListener.refresh()
+        refreshScreenControl()
+    }
+
+    private fun independentSetup(): String? =
+        when {
+            Build.VERSION.SDK_INT < 33 -> "无障碍独立模式需要 Android 13 或更高版本。"
+            IndependentControlService.live.value != null || isIndependentControlEnabled(app) -> null
+            else -> "请在系统无障碍设置中开启「WongPilot 独立控制」。"
+        }
+
     fun refreshScreenControl() {
         refreshJob?.cancel()
         refreshJob =
             scope.launch {
+                if (settings.current.independentControl) {
+                    val ready = Build.VERSION.SDK_INT >= 33 && IndependentControlService.live.value != null
+                    val detail = if (ready) "已连接" else independentSetup() ?: "等待系统连接。解锁后请稍候，仍未连接时请检查无障碍设置。"
+                    val health = if (ready) ScreenRouteStatus.Health.READY else ScreenRouteStatus.Health.SETUP_NEEDED
+                    mutableScreenControl.value = ScreenControlStatus(listOf(ScreenRouteStatus("independent", "无障碍独立模式", health, detail)))
+                    return@launch
+                }
                 val access = shizukuHost?.accessStatus()
                 val recovered = routeTracker.onAccessUpdated(access)
                 if (recovered && mutableSession.value.errorBanner?.let(ShizukuControlHost::startsWithAccessStatusMessage) == true) {
@@ -322,10 +356,12 @@ class FreefallController(
         val clean = prompt?.trim().orEmpty()
         if (followUp(clean, returnToSharedApp)) return
         val tv = selectedTv
+        val plan = settings.current.phonePlan(assistant = false, virtualSupported = virtualDisplaySupported)
         val profile =
             SessionProfile(
                 mode = SessionMode.SCREEN_SHARE,
-                virtualDisplay = tv == null && settings.current.virtualDisplay && virtualDisplaySupported,
+                virtualDisplay = tv == null && plan.virtualDisplay,
+                independentControl = tv == null && plan.independentControl,
                 forceLiveMic = false,
                 forceTts = false,
                 tv = tv,
@@ -339,6 +375,7 @@ class FreefallController(
     ) {
         val clean = prompt?.trim().orEmpty()
         if (followUp(clean, returnToSharedApp)) return
+        if (settings.current.independentControl) return
         if (!virtualDisplaySupported) {
             mutableSession.value = SessionUiState(errorBanner = "语音助手需要 Android 13 或更高版本，并启用 Shizuku。")
             return
@@ -376,6 +413,13 @@ class FreefallController(
         if (!accountStore.signedIn) {
             mutableSession.value = mutableSession.value.copy(errorBanner = "开始前请先登录 ChatGPT。")
             return
+        }
+        if (profile.independentControl) {
+            check(!profile.detached)
+            independentSetup()?.let {
+                mutableSession.value = SessionUiState(errorBanner = it)
+                return
+            }
         }
         val assistantMode = profile.mode == SessionMode.VOICE_ASSISTANT
         val micWanted = profile.forceLiveMic || settings.current.liveMic
@@ -549,17 +593,26 @@ class FreefallController(
         if (allowsVirtualPanel(displayId)) current?.display?.onAppsReady(displayId)
     }
 
+    internal fun showAssistantSetup(reason: String) {
+        if (settings.current.independentControl && current == null) {
+            mutableSession.value = mutableSession.value.copy(errorBanner = reason)
+        }
+    }
+
     internal fun startFromAssistant(
         fromKeyguard: Boolean,
         headset: HeadsetRequest?,
     ): AssistantLaunchResult {
         val locked = fromKeyguard || keyguard.isKeyguardLocked || keyguard.isDeviceLocked || !power.isInteractive
+        val plan = settings.current.phonePlan(assistant = true, virtualSupported = virtualDisplaySupported)
+        if (plan.independentControl && locked) return AssistantLaunchResult.NeedsSetup("独立模式需要先解锁手机，再唤醒助手。")
         if (locked && !settings.current.allowLockedAssistant) return AssistantLaunchResult.NeedsSetup(LOCKED_SETUP)
         if (mutableSession.value.active) return AssistantLaunchResult.AlreadyActive
         if (!accountStore.signedIn) {
             return AssistantLaunchResult.NeedsSetup("请打开$appName，登录 ChatGPT。")
         }
-        val handsFree = settings.current.assistantHandsFree
+        if (plan.independentControl) independentSetup()?.let { return AssistantLaunchResult.NeedsSetup(it) }
+        val handsFree = plan.handsFree
         if (handsFree && !virtualDisplaySupported) {
             return AssistantLaunchResult.NeedsSetup("语音助手需要 Android 13 或更高版本，并启用 Shizuku。")
         }
@@ -569,12 +622,7 @@ class FreefallController(
         if (!hasMicPermission()) {
             return AssistantLaunchResult.NeedsSetup("请打开$appName，授予麦克风权限。")
         }
-        val useVirtual =
-            if (handsFree) {
-                virtualDisplaySupported
-            } else {
-                settings.current.virtualDisplay && virtualDisplaySupported
-            }
+        val useVirtual = plan.virtualDisplay
         if (locked && !useVirtual) {
             val detail =
                 if (!virtualDisplaySupported) {
@@ -588,6 +636,7 @@ class FreefallController(
             SessionProfile(
                 mode = if (handsFree) SessionMode.VOICE_ASSISTANT else SessionMode.SCREEN_SHARE,
                 virtualDisplay = useVirtual,
+                independentControl = plan.independentControl,
                 forceLiveMic = handsFree,
                 forceTts = handsFree,
                 headset = headset,
@@ -799,6 +848,22 @@ class FreefallController(
                         release = display::close,
                     ),
                 )
+            } else if (profile.independentControl) {
+                if (Build.VERSION.SDK_INT < 33) throw SkydiveFailure("无障碍独立模式需要 Android 13 或更高版本。")
+                val control =
+                    IndependentTransport {
+                        owns(attempt) && settings.current.independentControl && accountStore.signedIn && backgroundSince.value != null
+                    }
+                listOf(
+                    ScreenRoute(
+                        name = "independent",
+                        transport = control,
+                        capture = control::frame,
+                        supportsPinch = true,
+                        prepare = control::open,
+                        release = control::close,
+                    ),
+                )
             } else {
                 current.backends.mapNotNull { name ->
                     val report: (String?) -> Unit = { report(name, it) }
@@ -848,6 +913,7 @@ class FreefallController(
             unavailable = {
                 when {
                     !owns(attempt) -> "会话已结束。"
+                    profile.independentControl && !settings.current.independentControl -> "控制模式已更改，请重新开始。"
                     virtual && !lockedOperationAllowed() -> LOCKED_SETUP
                     !accountStore.signedIn -> "你已退出 ChatGPT 登录，会话已停止。"
                     else -> null

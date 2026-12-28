@@ -13,6 +13,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
+import io.github.colonelpanic8.freefall.FreefallApplication
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -74,6 +75,10 @@ class FreefallNotificationListener : NotificationListenerService() {
 
     private fun refreshFromSystem() {
         if (activeListener !== this) return
+        if ((application as FreefallApplication).settings.current.independentControl) {
+            mutableNotifications.value = emptyList()
+            return
+        }
         val raw = runCatching { activeNotifications }.getOrNull()
         if (raw == null || !isPermissionGranted(this)) {
             mutableNotifications.value = emptyList()

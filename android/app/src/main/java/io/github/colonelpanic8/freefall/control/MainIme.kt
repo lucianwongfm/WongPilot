@@ -20,7 +20,9 @@ internal const val IME_INTERRUPTED = "ime action expired"
 private const val CONTEXT = 32
 private const val MAX_DRAFT = 8_192
 
-internal fun PortalCommand.chineseDraft(): String? {
+internal fun PortalCommand.chineseDraft(): String? = insertionDraft()?.takeIf { it.containsHan() }
+
+internal fun PortalCommand.insertionDraft(): String? {
     if (method != "keyboard/input") return null
     if ((params["clear"] as? JsonPrimitive)?.booleanOrNull != false) return null
     val encoded = (params["base64_text"] as? JsonPrimitive)?.content ?: return null
@@ -29,7 +31,6 @@ internal fun PortalCommand.chineseDraft(): String? {
             .getDecoder()
             .decode(encoded)
             .decodeToString(throwOnInvalidSequence = true)
-            .takeIf { it.containsHan() }
     } catch (_: IllegalArgumentException) {
         throw PortalCommandFailure("invalid command parameters", dispatched = false)
     } catch (_: java.nio.charset.CharacterCodingException) {
@@ -46,6 +47,7 @@ internal class ImeField(
     val read: suspend (Int, Int) -> ImeSnapshot?,
     val commit: (String) -> Unit,
     val selectionRevision: Long = 0,
+    val press: ((Int) -> Unit)? = null,
 )
 
 internal class ImeSnapshot(
@@ -95,9 +97,26 @@ internal class MainIme(
         current: () -> Boolean,
         window: suspend () -> String?,
     ) {
+        if (draft.length !in 1..MAX_DRAFT) refuse("invalid command parameters")
+        edit(draft, current, window) { target -> target.commit(draft) }
+    }
+
+    suspend fun press(
+        code: Int,
+        current: () -> Boolean,
+        window: suspend () -> String?,
+    ) {
+        edit(null, current, window) { target -> checkNotNull(target.press).invoke(code) }
+    }
+
+    private suspend fun edit(
+        draft: String?,
+        current: () -> Boolean,
+        window: suspend () -> String?,
+        dispatch: (ImeField) -> Unit,
+    ) {
         var attempted = false
         try {
-            if (draft.length !in 1..MAX_DRAFT) refuse("invalid command parameters")
             if (!current()) refuse(IME_INTERRUPTED)
             val initial = editor()
             val anchor = window() ?: refuse(IME_WRONG_WINDOW)
@@ -143,9 +162,12 @@ internal class MainIme(
             currentCoroutineContext().ensureActive()
             if (!enabled()) refuse(IME_NOT_READY)
             val target = bound()
+            if (draft == null && target.press == null) refuse(IME_NOT_READY)
             if (!current()) refuse(IME_INTERRUPTED)
             attempted = true
-            target.commit(draft)
+            dispatch(target)
+            // Keys can change focus intentionally. Their receipt means dispatch only.
+            if (draft == null) return
 
             // The target may apply the edit asynchronously. Read only, never replay.
             repeat(5) { attempt ->
@@ -162,7 +184,10 @@ internal class MainIme(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            if (attempted) throw PortalCommandFailure(TEXT_WRITE_UNVERIFIED, dispatched = true)
+            if (attempted) {
+                val reason = if (draft == null) "the key was only partly delivered" else TEXT_WRITE_UNVERIFIED
+                throw PortalCommandFailure(reason, dispatched = true)
+            }
             if (error is PortalCommandFailure) throw error
             refuse(IME_NOT_READY)
         }

@@ -75,7 +75,7 @@ internal suspend fun awaitEditorFrame(
     val generation = tap.before.generation + 2
     if (!active() || source.tapBlocked || source.tapGeneration != generation) return null
     source.requestMainFrame()
-    return withTimeoutOrNull(850L) {
+    return withTimeoutOrNull(if (source.throttledCapture) 1_600L else 850L) {
         var baseline: TapFrame? = null
         var lastRequest = now()
         while (active() && !source.tapBlocked && source.tapGeneration == generation) {

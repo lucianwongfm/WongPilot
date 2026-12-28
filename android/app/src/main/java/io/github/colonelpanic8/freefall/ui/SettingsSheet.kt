@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -140,6 +141,8 @@ internal fun SettingsSheet(
     onDismiss: () -> Unit,
     onEffortChange: (String) -> Unit,
     onCustomInstructionsChange: (String) -> Unit,
+    sessionActive: Boolean,
+    onIndependentControlChange: (Boolean) -> Unit,
     onPreferredRouteChange: (String) -> Unit,
     onVirtualDisplayChange: (Boolean) -> Unit,
     onAssistantHandsFreeChange: (Boolean) -> Unit,
@@ -264,19 +267,37 @@ internal fun SettingsSheet(
             }
 
             // 2. Screen control
-            SectionLabel("屏幕控制")
-            val primaryBackend = settings.backends.firstOrNull() ?: "shizuku"
-            SegmentedRow(
-                options = listOf("shizuku" to "优先用 Shizuku", "portal" to "优先用 Portal"),
-                selected = primaryBackend,
-                onSelect = onPreferredRouteChange,
-            )
-
+            SectionLabel("屏幕控制", trailing = if (sessionActive) "结束会话后可切换模式" else null)
             if (Build.VERSION.SDK_INT >= 33) {
-                AssistedInputCard()
+                SegmentedRow(
+                    options = listOf("independent" to "无障碍独立模式", "enhanced" to "增强模式"),
+                    selected = if (settings.independentControl) "independent" else "enhanced",
+                    enabled = !sessionActive,
+                    onSelect = { value ->
+                        val independent = value == "independent"
+                        if (independent != settings.independentControl) onIndependentControlChange(independent)
+                    },
+                )
+            }
+            if (settings.independentControl && Build.VERSION.SDK_INT >= 33) {
+                IndependentSetupCard(screenControl, assistedInputEnabled(), onRefreshRoutes)
+            } else {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    Text(
+                        "增强模式可使用虚拟屏幕。只操作手机主屏时，可以切换到无障碍独立模式，重启后无需无线调试。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                SegmentedRow(
+                    options = listOf("shizuku" to "优先用 Shizuku", "portal" to "优先用 Portal"),
+                    selected = settings.backends.firstOrNull() ?: "shizuku",
+                    onSelect = onPreferredRouteChange,
+                )
+                if (Build.VERSION.SDK_INT >= 33) AssistedInputCard()
             }
 
-            if (virtualDisplaySupported) {
+            if (!settings.independentControl && virtualDisplaySupported) {
                 BorderedCard {
                     SettingSwitchRow(
                         title = "虚拟屏幕（实验性）",
@@ -292,15 +313,20 @@ internal fun SettingsSheet(
             SectionLabel("语音助手")
             val assistantSummary =
                 buildList {
-                    if (virtualDisplaySupported) {
+                    if (settings.independentControl) {
+                        add("解锁后操作主屏")
+                        if (!settings.liveMic) add("请在首页打开实时麦克风")
+                    } else if (virtualDisplaySupported) {
                         when {
                             settings.assistantHandsFree -> add("免提虚拟屏幕")
                             settings.virtualDisplay -> add("虚拟屏幕")
                             else -> add("手机主屏")
                         }
                     }
-                    if (settings.allowLockedAssistant) add("允许锁屏使用")
-                    if (canReadNotifications && settings.shareNotificationSummary) add("已开启通知摘要")
+                    if (!settings.independentControl) {
+                        if (settings.allowLockedAssistant) add("允许锁屏使用")
+                        if (canReadNotifications && settings.shareNotificationSummary) add("已开启通知摘要")
+                    }
                     if (isEmpty()) add("唤醒手势和语音设置")
                 }.joinToString(" · ")
             BorderedCard(
@@ -327,93 +353,95 @@ internal fun SettingsSheet(
                 }
             }
 
-            BorderedCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    screenControl.routes.forEachIndexed { index, route ->
-                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        RouteStatusRow(route)
-                    }
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (shizukuSupported) {
-                            OutlinedButton(
-                                onClick = onRequestShizuku,
-                                modifier = Modifier.heightIn(min = 40.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            ) {
-                                Text("请求 Shizuku 授权", style = MaterialTheme.typography.labelLarge)
-                            }
-                            OutlinedButton(
-                                onClick = onOpenShizuku,
-                                modifier = Modifier.heightIn(min = 40.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            ) {
-                                Text("打开 Shizuku", style = MaterialTheme.typography.labelLarge)
-                            }
-                            OutlinedButton(
-                                onClick = onRestartShizuku,
-                                modifier = Modifier.heightIn(min = 40.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            ) {
-                                Text("重启辅助服务", style = MaterialTheme.typography.labelLarge)
-                            }
+            if (!settings.independentControl) {
+                BorderedCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        screenControl.routes.forEachIndexed { index, route ->
+                            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            RouteStatusRow(route)
                         }
-                        OutlinedButton(
-                            onClick = { showPortalEditor = !showPortalEditor },
-                            modifier = Modifier.heightIn(min = 40.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        ) {
-                            Text("Portal", style = MaterialTheme.typography.labelLarge)
-                        }
-                    }
-
-                    if (showPortalEditor) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Text(
-                            "本地 Portal 服务器（127.0.0.1）",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            OutlinedTextField(
-                                value = portalPortText,
-                                onValueChange = { portalPortText = it.filter(Char::isDigit).take(5) },
-                                label = { Text("端口") },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.weight(0.35f),
-                            )
-                            OutlinedTextField(
-                                value = portalTokenText,
-                                onValueChange = { portalTokenText = it },
-                                label = { Text(if (settings.hasPortalToken) "替换令牌" else "访问令牌") },
-                                singleLine = true,
-                                visualTransformation = PasswordVisualTransformation(),
-                                modifier = Modifier.weight(0.65f),
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
-                        ) {
-                            TextButton(onClick = onRefreshRoutes) { Text("测试连接") }
-                            Button(
-                                onClick = {
-                                    val port = portalPortText.toIntOrNull()?.coerceIn(1, 65535) ?: settings.portalPort
-                                    onSavePortal(port, portalTokenText)
-                                    portalTokenText = ""
-                                    showPortalEditor = false
-                                    onRefreshRoutes()
-                                },
+                            if (shizukuSupported) {
+                                OutlinedButton(
+                                    onClick = onRequestShizuku,
+                                    modifier = Modifier.heightIn(min = 40.dp),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                ) {
+                                    Text("请求 Shizuku 授权", style = MaterialTheme.typography.labelLarge)
+                                }
+                                OutlinedButton(
+                                    onClick = onOpenShizuku,
+                                    modifier = Modifier.heightIn(min = 40.dp),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                ) {
+                                    Text("打开 Shizuku", style = MaterialTheme.typography.labelLarge)
+                                }
+                                OutlinedButton(
+                                    onClick = onRestartShizuku,
+                                    modifier = Modifier.heightIn(min = 40.dp),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                ) {
+                                    Text("重启辅助服务", style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = { showPortalEditor = !showPortalEditor },
                                 modifier = Modifier.heightIn(min = 40.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             ) {
-                                Text("保存 Portal 设置")
+                                Text("Portal", style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+
+                        if (showPortalEditor) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Text(
+                                "本地 Portal 服务器（127.0.0.1）",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                OutlinedTextField(
+                                    value = portalPortText,
+                                    onValueChange = { portalPortText = it.filter(Char::isDigit).take(5) },
+                                    label = { Text("端口") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    modifier = Modifier.weight(0.35f),
+                                )
+                                OutlinedTextField(
+                                    value = portalTokenText,
+                                    onValueChange = { portalTokenText = it },
+                                    label = { Text(if (settings.hasPortalToken) "替换令牌" else "访问令牌") },
+                                    singleLine = true,
+                                    visualTransformation = PasswordVisualTransformation(),
+                                    modifier = Modifier.weight(0.65f),
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                TextButton(onClick = onRefreshRoutes) { Text("测试连接") }
+                                Button(
+                                    onClick = {
+                                        val port = portalPortText.toIntOrNull()?.coerceIn(1, 65535) ?: settings.portalPort
+                                        onSavePortal(port, portalTokenText)
+                                        portalTokenText = ""
+                                        showPortalEditor = false
+                                        onRefreshRoutes()
+                                    },
+                                    modifier = Modifier.heightIn(min = 40.dp),
+                                ) {
+                                    Text("保存 Portal 设置")
+                                }
                             }
                         }
                     }
@@ -576,7 +604,7 @@ private fun CustomInstructionsField(
 
 @RequiresApi(33)
 @Composable
-private fun AssistedInputCard() {
+internal fun assistedInputEnabled(): Boolean {
     val context = LocalContext.current
     var enabled by remember(context) { mutableStateOf(isWongPilotInputEnabled(context)) }
     LifecycleResumeEffect(context) {
@@ -589,9 +617,88 @@ private fun AssistedInputCard() {
         enabled = isWongPilotInputEnabled(context)
         onPauseOrDispose { manager?.removeAccessibilityServicesStateChangeListener(listener) }
     }
+    return enabled
+}
+
+@Composable
+internal fun IndependentSetupCard(
+    screenControl: ScreenControlStatus,
+    inputEnabled: Boolean,
+    onRefresh: () -> Unit,
+) {
+    val context = LocalContext.current
+    val control = screenControl.routes.firstOrNull { it.id == "independent" }
+    val connected = control?.health == ScreenRouteStatus.Health.READY
+    BorderedCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("解锁后操作手机主屏", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "无需 Shizuku 或无线调试。重启后请先解锁，等服务连接后再唤醒助手。会话期间，主屏画面会发给 Skydive，请避开敏感页面。",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            ServiceStatus(
+                name = stringResource(R.string.independent_control_name),
+                state = if (connected) "已连接" else "未连接",
+                active = connected,
+                detail = "查看屏幕、确认当前窗口并执行点击和滑动。",
+            )
+            if (!connected) {
+                Text(
+                    control?.detail ?: "正在检查独立控制服务…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LocalFreefallColors.current.amber,
+                )
+            }
+            ServiceStatus(
+                name = stringResource(R.string.auxiliary_input_name),
+                state = if (inputEnabled) "已开启" else "未开启",
+                active = inputEnabled,
+                detail = "需要打字时请开启，允许读取和编辑当前输入框。保留原来的键盘。",
+            )
+            if (!connected || !inputEnabled) {
+                Text(
+                    "在系统无障碍设置的「已安装的应用程序」中分别开启。只开快捷方式无效。",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { context.openAssistedInputSettings() }) { Text("无障碍设置") }
+                TextButton(onClick = onRefresh) { Text("重新检查") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ServiceStatus(
+    name: String,
+    state: String,
+    active: Boolean,
+    detail: String,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Text(
+                state,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (active) MaterialTheme.colorScheme.primary else LocalFreefallColors.current.amber,
+            )
+        }
+        Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@RequiresApi(33)
+@Composable
+private fun AssistedInputCard() {
+    val context = LocalContext.current
+    val enabled = assistedInputEnabled()
     BorderedCard {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("${stringResource(R.string.app_name)} 辅助输入", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.auxiliary_input_name), style = MaterialTheme.typography.titleMedium)
             Text(
                 "使用 Shizuku 操作主屏时，可一次输入中文和数字。开启后，服务可读取和编辑当前输入框。无需更换键盘，关闭后恢复原输入方式。",
                 style = MaterialTheme.typography.bodyMedium,
@@ -617,7 +724,7 @@ private fun Context.openAssistedInputSettings() {
     try {
         startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     } catch (_: ActivityNotFoundException) {
-        Toast.makeText(this, "请在系统设置的“无障碍”中找到“${getString(R.string.app_name)} 辅助输入”。", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "请在系统无障碍设置中查找 ${getString(R.string.app_name)} 的服务。", Toast.LENGTH_LONG).show()
     } catch (_: SecurityException) {
         Toast.makeText(this, "系统限制了无障碍设置，请联系设备管理员。", Toast.LENGTH_LONG).show()
     }
@@ -713,27 +820,43 @@ private fun VoiceAssistantSettingsPage(
                     HeadsetPermissionRow()
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Shizuku", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            screenControl.shizukuAccess?.let(::settingsStatus) ?: "正在检查服务状态…",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                if (settings.independentControl) {
+                    val route = screenControl.routes.firstOrNull { it.id == "independent" }
+                    Text("无障碍独立模式", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        when {
+                            route?.health != ScreenRouteStatus.Health.READY -> route?.detail ?: "正在检查独立控制服务…"
+                            !settings.liveMic -> "请在首页打开实时麦克风，再使用助理手势唤醒。"
+                            else -> "已连接。解锁后用助理手势唤醒，助手会操作当前主屏。"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (route?.health != ScreenRouteStatus.Health.READY) {
+                        TextButton(onClick = { context.openAssistedInputSettings() }) { Text("无障碍设置") }
                     }
-                    if (virtualDisplaySupported && !screenControl.shizukuReady) {
-                        TextButton(onClick = onRequestShizuku) { Text("设置") }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Shizuku", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                screenControl.shizukuAccess?.let(::settingsStatus) ?: "正在检查服务状态…",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                        if (virtualDisplaySupported && !screenControl.shizukuReady) {
+                            TextButton(onClick = onRequestShizuku) { Text("设置") }
+                        }
                     }
+                    Text("虚拟屏幕", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        when {
+                            !virtualDisplaySupported -> "需要 Android 13 或更高版本，并安装 Shizuku。"
+                            !screenControl.shizukuReady -> "请启动 Shizuku 并允许 $appName 连接。"
+                            else -> screenControl.virtualDisplayStatus?.let(::settingsStatus) ?: "开始会话时会检查连接状态。"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
-                Text("虚拟屏幕", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    when {
-                        !virtualDisplaySupported -> "需要 Android 13 或更高版本，并安装 Shizuku。"
-                        !screenControl.shizukuReady -> "请启动 Shizuku 并允许 $appName 连接。"
-                        else -> screenControl.virtualDisplayStatus?.let(::settingsStatus) ?: "开始会话时会检查连接状态。"
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
@@ -751,30 +874,32 @@ private fun VoiceAssistantSettingsPage(
                     TextButton(onClick = { context.openAssistantSettings() }) { Text("选择") }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("通知使用权", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            if (canReadNotifications) {
-                                "已授权。打开虚拟屏幕上的通知列表时，Skydive 会看到列表内容。"
-                            } else {
-                                "允许 $appName 在虚拟屏幕上读取、打开和清除通知。"
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                if (!settings.independentControl) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("通知使用权", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                if (canReadNotifications) {
+                                    "已授权。打开虚拟屏幕上的通知列表时，Skydive 会看到列表内容。"
+                                } else {
+                                    "允许 $appName 在虚拟屏幕上读取、打开和清除通知。"
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (!canReadNotifications) {
+                            TextButton(onClick = { context.openNotificationListenerSettings() }) { Text("授权") }
+                        } else {
+                            LeadGlyph(LeadGlyphKind.FILLED, MaterialTheme.colorScheme.primary)
+                        }
                     }
-                    if (!canReadNotifications) {
-                        TextButton(onClick = { context.openNotificationListenerSettings() }) { Text("授权") }
-                    } else {
-                        LeadGlyph(LeadGlyphKind.FILLED, MaterialTheme.colorScheme.primary)
-                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -805,7 +930,7 @@ private fun VoiceAssistantSettingsPage(
         SectionLabel("唤醒与语音播报")
         BorderedCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (virtualDisplaySupported) {
+                if (!settings.independentControl && virtualDisplaySupported) {
                     SettingSwitchRow(
                         title = "免提虚拟屏幕",
                         subtitle =
@@ -837,7 +962,11 @@ private fun VoiceAssistantSettingsPage(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("普通会话的语音播报", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "免提虚拟屏幕模式始终会朗读回复。",
+                        if (settings.independentControl) {
+                            "独立模式仅在解锁后使用。想听到主屏回复，请选「始终」。"
+                        } else {
+                            "免提虚拟屏幕模式始终会朗读回复。"
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -963,6 +1092,7 @@ internal fun SegmentedRow(
     options: List<Pair<String, String>>,
     selected: String,
     onSelect: (String) -> Unit,
+    enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
@@ -984,7 +1114,7 @@ internal fun SegmentedRow(
                         .heightIn(min = 36.dp)
                         .clip(RoundedCornerShape(9.dp))
                         .background(if (isSelected) colors.primaryContainer else colors.surfaceContainerLowest)
-                        .clickable { onSelect(value) }
+                        .selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton) { onSelect(value) }
                         .padding(horizontal = 6.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {

@@ -3,6 +3,8 @@ package io.github.colonelpanic8.freefall.control
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.InputMethod
 import android.content.Intent
+import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.EditorInfo
 import androidx.annotation.RequiresApi
@@ -105,6 +107,13 @@ class WongPilotInputService : AccessibilityService() {
             },
             commit = { text -> connection.commitText(text, 1, null) },
             selectionRevision = selectionRevision,
+            press = { code ->
+                // Both events go to this same IME binding. Never reacquire another
+                // editor or replay the down event if the key changed focus.
+                val down = SystemClock.uptimeMillis()
+                connection.sendKeyEvent(KeyEvent(down, down, KeyEvent.ACTION_DOWN, code, 0))
+                connection.sendKeyEvent(KeyEvent(down, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0))
+            },
         )
     }
 

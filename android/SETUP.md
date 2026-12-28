@@ -1,16 +1,34 @@
-# Set up WongPilot on your main screen
+# Set up WongPilot 5.7 on your main screen
 
 [English overview](../README.md) · [简体中文](SETUP.zh-CN.md) · [Permissions and data](../SECURITY.md)
 
-Use an unlocked phone running **Android 13 or later** for the complete 5.6 workflow. You need internet access and a ChatGPT account with access to Skydive. The labels below match the Chinese interface. This guide uses the physical display. No computer, root access or keyboard change is needed on a phone that supports Shizuku wireless startup.
+For everyday use on an unlocked **Android 13+** phone, choose [Independent mode](#independent-mode). After a restart, unlock the phone and let Android reconnect the service. You can leave wireless debugging off. Skydive still needs internet access and an eligible ChatGPT account. The labels below match the Chinese interface.
 
 ## 1. Get the right package
 
-Download **WongPilot-0.18.1-5.6.apk** from [v5.6](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.6). The source archives are for developers. Check the [file digest and signing certificate](../CHANGELOG.md) before installing. The app icon has a gold W and a light arrow.
+Download [WongPilot-0.18.1-5.7.apk](https://github.com/lucianwongfm/WongPilot/releases/download/v5.7/WongPilot-0.18.1-5.7.apk) from the [5.7 release](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.7). Verify the file against [SHA256SUMS.txt](https://github.com/lucianwongfm/WongPilot/releases/download/v5.7/SHA256SUMS.txt) and check the [signing certificate](../CHANGELOG.md). The source archives are for developers.
 
-Existing 5.5 users can choose **Update**. If Android reports a signature conflict, cancel and check the source. Uninstalling or clearing storage removes local settings. Never turn off device-wide protection to make an installation work. If you granted temporary installer permission, remove it afterwards.
+If you have the official 5.6 APK, choose **Update** to keep your settings. If Android reports a signature conflict, cancel and check the source. Uninstalling or clearing storage removes local settings. Revoke any temporary installer permission afterwards.
+
+Tap **用设备码登录** (sign in with a device code) if needed. Complete your own request on the official login page and keep the code private. Select **此手机** (this phone) if shown.
+
+## Independent mode
+
+**Switch once after upgrading.** The default is still **增强模式** (Enhanced mode). End any active session, open **⚙ → 屏幕控制** (screen control) and select **无障碍独立模式**. WongPilot remembers your choice.
+
+1. Tap **无障碍设置**. In Android **Accessibility → Installed apps**, review and enable **WongPilot 独立控制**. Enable the service itself, even if a shortcut already exists.
+2. Return to WongPilot. Check for **已连接** (connected). For typing, also enable **WongPilot 辅助输入** as described in [step 4](#4-enable-mixed-chinese-and-numeric-input). [If Android blocks a switch](#restricted-settings)
+3. On the home screen enable **实时麦克风** (live microphone) and allow microphone access for voice commands. Continue to [step 5](#5-start-and-stop-a-test). Skip Shizuku setup.
+
+Independent control can capture the main screen, inspect the focused window and perform gestures. During an active session, screen images and enabled microphone audio go to Skydive. Keep sensitive screens closed. Unlocking after a reboot does not start a session. Android screenshot timing can slow repeated actions.
+
+## Enhanced mode
+
+End the session and choose **⚙ → 屏幕控制 → 增强模式** to restore Shizuku, Portal and your virtual display preferences. Use Shizuku for virtual display and supported lock-screen workflows. Switching modes leaves Android accessibility permissions in place. You can revoke each service in Android settings.
 
 ## 2. Start Shizuku and grant access
+
+**Enhanced mode with Shizuku only.**
 
 1. Install [Shizuku](https://shizuku.rikka.app/download/) from its project site. Use a trusted Wi-Fi network and allow pairing notifications. Follow the [official wireless setup](https://shizuku.rikka.app/guide/setup/).
 2. On Samsung, Developer options are normally revealed by tapping **Settings → About phone → Software information → Build number** seven times. Under Developer options, follow the debugging prerequisites shown in Shizuku. Open **Wireless debugging**.
@@ -22,37 +40,33 @@ Wireless startup generally has to be repeated after a reboot. A change of networ
 
 ## 3. Sign in and choose the physical display
 
-- On the home screen, tap **用设备码登录** (sign in with a device code). Complete your own request on the official login page and return to the app. Keep the code private. If you used the copy code control, clear it from clipboard history.
-- Select **此手机** (this phone), if shown. Allow microphone access for voice and switch on **实时麦克风** (live microphone). Allow notifications to keep the session stop action available.
-- In the gear menu under **屏幕控制** (screen control), select **优先用 Shizuku** (prefer Shizuku). Turn **虚拟屏幕（实验性）** (experimental virtual display) **off**.
-- Under **语音助手** (voice assistant), turn **免提虚拟屏幕** (hands-free virtual display) **off** as well. It defaults to on for a fresh install. Leave lock-screen use and notification summaries off. For spoken replies while unlocked, choose **普通会话的语音播报 → 始终**.
-- To show an on-screen stop button, enable the floating control under **Skydive 悬浮窗** and approve display over other apps. You can stop from the app or its notification without an overlay.
+For **Enhanced mode on the main screen**, sign in as in step 1, select **此手机** and enable **实时麦克风**. In **⚙ → 屏幕控制**, choose **优先用 Shizuku** and turn off **虚拟屏幕（实验性）**. Under **语音助手**, turn off **免提虚拟屏幕** as well. Leave lock-screen use and notification summaries off unless you need them.
 
 ## 4. Enable mixed Chinese and numeric input
 
-This optional service can read and edit the focused text field. Review [what it can access](../SECURITY.md) before enabling it.
+For typing in **Independent mode** or mixed text with Shizuku on the main screen, enable **WongPilot 辅助输入** on Android 13+. It can read text around the cursor and edit the active field. Review [permissions](../SECURITY.md) first.
 
-1. Open **WongPilot → ⚙ → 屏幕控制 → WongPilot 辅助输入 → 无障碍设置**.
-2. In Android **Accessibility → Installed apps**, select **WongPilot 辅助输入** and review the prompt. If you accept, enable the service itself. A shortcut alone is insufficient.
-3. Return to WongPilot. The card should show **已开启** (enabled). Your usual keyboard stays selected. Disable this service in the same system menu at any time. Without it, earlier input methods remain available, with mixed-text limitations.
+1. Tap **⚙ → 屏幕控制 → 无障碍设置** in the card for your mode.
+2. In **Accessibility → Installed apps**, enable **WongPilot 辅助输入**. You can keep your usual keyboard. TalkBack is unnecessary.
+3. Return to WongPilot and check for **已开启** (enabled). You can turn the service off in the same system menu. Independent control can still tap and swipe without it.
 
 ### Restricted settings
 
-If Android refuses access and you have verified the APK, follow [Google’s per-app instructions](https://support.google.com/android/answer/12623953?hl=en). Go to **Settings → Apps → WongPilot → ⋮ → Allow restricted settings** and authenticate if asked. Then **return to Accessibility** and enable the service. The first step only makes the switch available.
+If Android refuses access, verify the APK source first. Follow [Google’s per-app instructions](https://support.google.com/android/answer/12623953?hl=en). Go to **Settings → Apps → WongPilot → ⋮ → Allow restricted settings** and authenticate if asked. Return to **Accessibility** and enable the intended service. The first step only makes the switch available.
 
 On some Samsung builds, tap the help link in the warning to see your device's path. If the option is missing or blocked by policy, leave it off. Keep system protections enabled.
 
 ## 5. Start and stop a test
 
-Open a blank note with no personal data. To invoke WongPilot directly over the note, set **语音助手 → 默认数字助理** to WongPilot and use your phone's configured assistant gesture or button. This changes which assistant handles the shortcut. It does not create a new wake word. Alternatively, start **共享屏幕** (or **开始聆听** on some devices) from WongPilot and return to the note. **虚拟屏助手** opens the separate display.
+To start over another app, select WongPilot in **语音助手 → 默认数字助理 → 选择** and use your phone's assistant gesture or button. This changes which assistant handles the shortcut. It does not add a wake word. To keep your current assistant, tap **共享主屏并聆听** in Independent mode or **共享屏幕** in Enhanced mode and return to the target app.
 
-Wait for **正在聆听**. Say “在当前输入框一次输入 12345上山打老虎，只留草稿，不要发送。” Check for exactly one copy. End the session with the red stop button or **结束会话** and inspect **手机操作**. The line **输入文字 · 辅助输入已核对** means the editor reported the expected local insertion. It cannot verify a recipient or delivery.
-
-If you want to try taps too, clear Calculator, start a new session and ask it to tap **7**, **8**, **9** in order. Check for **789**. End the session before switching to anything private.
+- **After reboot**. With Independent mode selected, restart and unlock the phone. Leave Shizuku stopped and wireless debugging off. Once Android reconnects, open Calculator, clear it, invoke the assistant and wait for **正在聆听**. Ask it to tap 7, 8 and 9 once each. Check for **789**. End the session and verify **无障碍独立模式** under **手机操作**.
+- **Mixed input**. Focus a blank note. Start a new session and say “在当前输入框一次输入 12345上山打老虎，只留草稿，不要发送。” Check for exactly one copy. **输入文字 · 辅助输入已核对** confirms the local insertion only. Verify the recipient and any delivery yourself.
+- **Stop sharing**. Use the red stop control or **结束会话**. Returning to WongPilot can just pause sharing. Allow notifications for a stop action or enable **Skydive 悬浮窗** for on-screen controls. End the session before opening anything private.
 
 ## Voice replies
 
-Xu Xiaoqiao (徐小俏) is optional. You can keep using your system voice. End screen sharing before entering a key. Go to **设置 → 语音与费用**, turn on **徐小俏 · 云端语音**, and choose **始终** for main-screen replies. Enter your [Beijing API key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key). A blank workspace ID uses the public trial endpoint and still consumes quota. For a dedicated endpoint, enter just the workspace ID. Cloud speech sends the text to be read to Model Studio, including any personal information in the reply.
+For spoken replies while unlocked, select **设置 → 语音与费用 → 普通会话的语音播报 → 始终**. You can keep the system voice or opt into Xu Xiaoqiao (徐小俏). End screen sharing before entering a key. Go to **设置 → 语音与费用**, and turn on **徐小俏 · 云端语音**. Enter your [Beijing API key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key). A blank workspace ID uses the public trial endpoint and still consumes quota. For a dedicated endpoint, enter just the workspace ID. Cloud speech sends the text to be read to Model Studio, including any personal information in the reply.
 
 To use only free credits, first open **查看百炼免费额度** and find `qwen-audio-3.1-tts-flash`. Check that credits are available and the free-tier-only switch is active before you preview. Charges may apply otherwise.
 
@@ -64,8 +78,9 @@ Previews count toward usage. The default monthly budget is ¥10. Set it to zero 
 
 | Symptom | Next check |
 | --- | --- |
-| You see a grid of apps | End the virtual session. Turn off **both** virtual display switches in step 3 and use the system assistant gesture or screen sharing. |
-| Wi-Fi changed to mobile data | Check internet access, Shizuku's running status and WongPilot's authorization separately. End the old session, start a fresh one on the stable network and inspect the current screen before issuing any new command. |
+| Independent control is disconnected after reboot | Unlock the phone and tap **重新检查**. If Android disabled the service, re-enable **WongPilot 独立控制**. If manual sharing works, check the default assistant, microphone permission and **实时麦克风**. |
+| You see a grid of apps | End the virtual session. Select Independent mode or turn off **both** virtual display switches in step 3 and use the system assistant gesture or screen sharing. |
+| Wi-Fi changed to mobile data | Check internet access. Only the Shizuku route needs Shizuku running and authorized. End the old session, start a fresh one on the stable network and inspect the current screen before issuing any new command. |
 | Only digits appear | Check the cursor, service status and main-screen route. Check whether the model split the sentence into multiple actions. Inspect the draft and add only missing text. |
 | Editor unavailable, changed or still composing | Finish any pending keyboard suggestion, switch from voice-message mode to text, then focus the intended field. Some custom editors do not expose a compatible connection. |
 | **未派发** or **参考画面已过期** | This step was withheld. Earlier steps may have run. Inspect the current state before trying again. |

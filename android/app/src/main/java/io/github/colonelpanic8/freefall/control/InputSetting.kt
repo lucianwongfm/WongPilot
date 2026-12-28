@@ -10,7 +10,18 @@ import android.view.accessibility.AccessibilityManager
 /** A service setting alone does not establish a live connection to an editor. */
 internal fun isWongPilotInputEnabled(context: Context): Boolean {
     if (Build.VERSION.SDK_INT < 33) return false
-    val service = ComponentName(context, WongPilotInputService::class.java)
+    return isListedService(context, ComponentName(context, WongPilotInputService::class.java))
+}
+
+internal fun isIndependentControlEnabled(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < 33) return false
+    return isListedService(context, ComponentName(context, IndependentControlService::class.java))
+}
+
+private fun isListedService(
+    context: Context,
+    service: ComponentName,
+): Boolean {
     val ids = setOf(service.flattenToString(), service.flattenToShortString())
     try {
         val manager = context.getSystemService(AccessibilityManager::class.java)

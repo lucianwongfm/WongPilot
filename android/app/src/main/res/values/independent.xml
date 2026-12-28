@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="independent_control_name">WongPilot 独立控制</string>
+    <string name="independent_control_description">仅在你发起的主屏会话中截取画面并分享给 Skydive，读取窗口信息以核对输入目标，执行点击、滑动、缩放和导航。画面可能包含私人信息。请在进入敏感页面前结束共享。文字输入需另开「WongPilot 辅助输入」。可随时在此关闭服务。</string>
+</resources>

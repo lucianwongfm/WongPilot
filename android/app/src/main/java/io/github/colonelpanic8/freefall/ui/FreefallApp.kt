@@ -127,6 +127,7 @@ internal fun FreefallApp(
     onLiveMicChange: (Boolean) -> Unit,
     onEffortChange: (String) -> Unit,
     onCustomInstructionsChange: (String) -> Unit,
+    onIndependentControlChange: (Boolean) -> Unit,
     onPreferredRouteChange: (String) -> Unit,
     onVirtualDisplayChange: (Boolean) -> Unit,
     onAssistantHandsFreeChange: (Boolean) -> Unit,
@@ -160,7 +161,8 @@ internal fun FreefallApp(
     var draft by rememberSaveable { mutableStateOf("") }
     val signedIn = account != null
     val tv = tvs.firstOrNull { it.id == settings.tvTarget }
-    val ready = signedIn && (tv != null || screenControl.ready)
+    val controls = screenControl.forSelectedMode(settings.independentControl)
+    val ready = signedIn && (tv != null || controls.ready)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -193,23 +195,30 @@ internal fun FreefallApp(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     session.errorBanner?.let { error ->
-                        val shizukuRoute = screenControl.routes.firstOrNull { it.id == "shizuku" }
+                        val shizukuRoute = controls.routes.firstOrNull { it.id == "shizuku" }
+                        val setupMessage =
+                            if (settings.independentControl) {
+                                controls.routes.firstOrNull()?.detail
+                            } else {
+                                shizukuRoute?.detail?.let(::settingsStatus)
+                            }
                         val duplicatedByCard =
                             !session.active &&
                                 account != null &&
                                 tv == null &&
-                                !screenControl.ready &&
-                                error == shizukuRoute?.detail?.let(::settingsStatus)
+                                !controls.ready &&
+                                error == setupMessage
                         if (!duplicatedByCard) {
                             val shizukuIssue =
                                 shizukuRoute?.health == ScreenRouteStatus.Health.ERROR ||
-                                    screenControl.shizukuAccess == ShizukuControlHost.SERVER_STOPPED
+                                    controls.shizukuAccess == ShizukuControlHost.SERVER_STOPPED
                             val showShizukuRecovery =
-                                tv == null && !session.active && shizukuSupported && screenControl.ready && shizukuIssue
+                                !settings.independentControl && tv == null && !session.active && shizukuSupported &&
+                                    controls.ready && shizukuIssue
                             ErrorBanner(
                                 message = error,
                                 onDismiss = onDismissError,
-                                onRestartShizuku = if (showShizukuRecovery && screenControl.shizukuReady) onRestartShizuku else null,
+                                onRestartShizuku = if (showShizukuRecovery && controls.shizukuReady) onRestartShizuku else null,
                                 onOpenShizuku = if (showShizukuRecovery) onOpenShizuku else null,
                             )
                         }
@@ -228,7 +237,7 @@ internal fun FreefallApp(
                             settings = settings,
                             account = account,
                             signInState = signInState,
-                            screenControl = screenControl,
+                            screenControl = controls,
                             canDrawOverlay = canDrawOverlay,
                             shizukuSupported = shizukuSupported,
                             virtualDisplaySupported = virtualDisplaySupported,
@@ -239,6 +248,7 @@ internal fun FreefallApp(
                             onRequestShizuku = onRequestShizuku,
                             onOpenShizuku = onOpenShizuku,
                             onRestartShizuku = onRestartShizuku,
+                            onRefreshRoutes = onRefreshRoutes,
                             onOpenSettings = onOpenSettings,
                             onLiveMicChange = onLiveMicChange,
                             onPickSuggestion = { draft = it },
@@ -249,7 +259,7 @@ internal fun FreefallApp(
                         )
                         // Keep diagnostics visible if a failed phone session already returned to setup.
                         if (tv == null && session.lastResult != null &&
-                            session.steps.lastOrNull()?.backend in setOf("shizuku", "shizuku-virtual", "portal")
+                            session.steps.lastOrNull()?.backend in setOf("shizuku", "shizuku-virtual", "portal", "independent")
                         ) {
                             SessionActions(session)
                         }
@@ -325,16 +335,22 @@ internal fun FreefallApp(
                                         LeadGlyph(LeadGlyphKind.FILLED, MaterialTheme.colorScheme.onPrimary)
                                         Spacer(Modifier.width(8.dp))
                                         Text(
-                                            text = if (tv == null && virtualDisplaySupported) "共享屏幕" else "开始聆听",
+                                            text =
+                                                when {
+                                                    tv != null -> "开始聆听"
+                                                    settings.independentControl -> "共享主屏并聆听"
+                                                    virtualDisplaySupported -> "共享屏幕"
+                                                    else -> "开始聆听"
+                                                },
                                             style = MaterialTheme.typography.labelLarge,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                 }
-                                if (tv == null && virtualDisplaySupported) {
+                                if (tv == null && !settings.independentControl && virtualDisplaySupported) {
                                     OutlinedButton(
-                                        onClick = if (screenControl.shizukuReady) onStartVoiceAssistant else onRequestShizuku,
+                                        onClick = if (controls.shizukuReady) onStartVoiceAssistant else onRequestShizuku,
                                         modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                                         shape = CircleShape,
                                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
@@ -346,7 +362,7 @@ internal fun FreefallApp(
                                         )
                                         Spacer(Modifier.width(6.dp))
                                         Text(
-                                            text = if (screenControl.shizukuReady) "虚拟屏助手" else "设置 Shizuku",
+                                            text = if (controls.shizukuReady) "虚拟屏助手" else "设置 Shizuku",
                                             style = MaterialTheme.typography.labelLarge,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -381,7 +397,7 @@ internal fun FreefallApp(
         SettingsSheet(
             settings = settings,
             account = account,
-            screenControl = screenControl,
+            screenControl = controls,
             canDrawOverlay = canDrawOverlay,
             canReadNotifications = canReadNotifications,
             ignoringBatteryOptimizations = ignoringBatteryOptimizations,
@@ -390,6 +406,8 @@ internal fun FreefallApp(
             onDismiss = onCloseSettings,
             onEffortChange = onEffortChange,
             onCustomInstructionsChange = onCustomInstructionsChange,
+            sessionActive = session.active,
+            onIndependentControlChange = onIndependentControlChange,
             onPreferredRouteChange = onPreferredRouteChange,
             onVirtualDisplayChange = onVirtualDisplayChange,
             onAssistantHandsFreeChange = onAssistantHandsFreeChange,
@@ -511,6 +529,7 @@ private fun ReadyAndSetupContent(
     onRequestShizuku: () -> Unit,
     onOpenShizuku: () -> Unit,
     onRestartShizuku: () -> Unit,
+    onRefreshRoutes: () -> Unit,
     onOpenSettings: () -> Unit,
     onLiveMicChange: (Boolean) -> Unit,
     onPickSuggestion: (String) -> Unit,
@@ -537,11 +556,11 @@ private fun ReadyAndSetupContent(
         )
         if (tv == null) {
             StatusChip(
-                label = screenControl.activeRoute?.label ?: "屏幕控制",
+                label = screenControl.activeRoute?.label ?: if (settings.independentControl) "独立控制未连接" else "屏幕控制",
                 active = screenControl.ready,
                 accent = if (screenControl.ready) colors.primary else extra.amber,
                 onClick = {
-                    if (!screenControl.ready && shizukuSupported) onRequestShizuku() else onOpenSettings()
+                    if (!settings.independentControl && !screenControl.ready && shizukuSupported) onRequestShizuku() else onOpenSettings()
                 },
             )
         }
@@ -555,7 +574,7 @@ private fun ReadyAndSetupContent(
                 },
             )
         }
-        if (tv == null && virtualDisplaySupported && settings.virtualDisplay) {
+        if (tv == null && !settings.independentControl && virtualDisplaySupported && settings.virtualDisplay) {
             StatusChip(
                 label = "虚拟屏幕",
                 active = true,
@@ -574,6 +593,11 @@ private fun ReadyAndSetupContent(
             onStartSignIn = onStartSignIn,
             onCancelSignIn = onCancelSignIn,
         )
+    } else if (tv == null && settings.independentControl && Build.VERSION.SDK_INT >= 33) {
+        val inputEnabled = assistedInputEnabled()
+        if (!screenControl.ready || !inputEnabled) {
+            IndependentSetupCard(screenControl, inputEnabled, onRefreshRoutes)
+        }
     } else if (tv == null && !screenControl.ready) {
         val shizukuRoute = screenControl.routes.firstOrNull { it.id == "shizuku" }
         val shizukuErrored = shizukuSupported && shizukuRoute?.health == ScreenRouteStatus.Health.ERROR
@@ -593,10 +617,17 @@ private fun ReadyAndSetupContent(
                 )
                 Text(
                     shizukuRoute?.detail?.let(::settingsStatus)
-                        ?: "通过 Shizuku（推荐）或本地 Portal 共享屏幕并执行点击。",
+                        ?: "增强模式通过 Shizuku 或本地 Portal 共享屏幕并执行点击。",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
+                if (Build.VERSION.SDK_INT >= 33) {
+                    Text(
+                        "只用主屏？在「设置 → 屏幕控制」选择无障碍独立模式，重启后无需无线调试。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -638,7 +669,7 @@ private fun ReadyAndSetupContent(
                         border = BorderStroke(1.dp, colors.outlineVariant),
                         modifier = Modifier.heightIn(min = 40.dp),
                     ) {
-                        Text("配置 Portal")
+                        Text(if (Build.VERSION.SDK_INT >= 33) "设置屏幕控制" else "配置 Portal")
                     }
                 }
             }
@@ -664,6 +695,7 @@ private fun ReadyAndSetupContent(
                         when {
                             !settings.liveMic -> "通过打字或听写发出指令"
                             tv != null -> "锁屏时也可以说出指令"
+                            settings.independentControl -> "解锁后可在其他应用中唤醒助手"
                             else -> "在其他应用中也能说出指令"
                         },
                         style = MaterialTheme.typography.bodyMedium,

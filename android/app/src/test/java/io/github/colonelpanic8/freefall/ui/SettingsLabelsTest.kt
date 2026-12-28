@@ -1,6 +1,7 @@
 package io.github.colonelpanic8.freefall.ui
 
 import io.github.colonelpanic8.freefall.control.ScreenControlStatus
+import io.github.colonelpanic8.freefall.control.ScreenRouteStatus
 import io.github.colonelpanic8.freefall.control.ShizukuControlHost
 import io.github.colonelpanic8.freefall.data.FreefallSettings
 import org.junit.Assert.assertEquals
@@ -24,6 +25,20 @@ class SettingsLabelsTest {
         assertTrue(allowed.shizukuReady)
         assertFalse(pending.shizukuReady)
         assertTrue(settingsStatus(ShizukuControlHost.HELPER_TIMEOUT_DURING_INPUT).contains("先核对屏幕"))
+    }
+
+    @Test
+    fun modeSwitchHidesThePreviousRoutesUntilTheNewProbeCompletes() {
+        val main = ScreenRouteStatus("independent", "无障碍独立模式", ScreenRouteStatus.Health.READY, "已连接")
+        val shizuku = main.copy(id = "shizuku")
+        val enhanced = ScreenControlStatus(listOf(shizuku, main.copy(id = "portal")), ShizukuControlHost.ALLOWED)
+        val independent = ScreenControlStatus(listOf(main))
+        assertEquals("independent", independent.forSelectedMode(true).activeRoute?.id)
+        assertEquals("shizuku", enhanced.forSelectedMode(false).activeRoute?.id)
+        assertFalse(independent.forSelectedMode(false).ready)
+        assertFalse(enhanced.forSelectedMode(true).ready)
+        assertFalse(enhanced.forSelectedMode(true).shizukuReady)
+        assertFalse(ScreenControlStatus(listOf(main, shizuku)).forSelectedMode(true).ready)
     }
 
     @Test

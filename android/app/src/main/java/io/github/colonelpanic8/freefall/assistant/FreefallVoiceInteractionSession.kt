@@ -286,6 +286,7 @@ internal class AssistantCard(
 
             is AssistantLaunchResult.NeedsSetup -> {
                 if (!locked) {
+                    controller.showAssistantSetup(result.reason)
                     openMainApp()
                     hide()
                     return

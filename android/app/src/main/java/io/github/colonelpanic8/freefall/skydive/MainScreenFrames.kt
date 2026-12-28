@@ -61,7 +61,7 @@ internal suspend fun awaitMainFrame(
     var lastRequest = now()
     var latest: MainFrameResult? = null
     var first: TapFrame? = null
-    return withTimeoutOrNull(750L) {
+    return withTimeoutOrNull(if (source.throttledCapture) 1_350L else 750L) {
         while (valid() && !source.tapBlocked && source.tapGeneration == generation) {
             val at = now()
             val current = source.tapFrame

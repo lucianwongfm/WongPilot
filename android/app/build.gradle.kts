@@ -34,8 +34,8 @@ android {
         applicationId = "io.github.colonelpanic8.freefall.taptest"
         minSdk = 24
         targetSdk = 37
-        versionCode = providers.environmentVariable("FREEFALL_VERSION_CODE").orNull?.toInt() ?: 3012
-        versionName = providers.environmentVariable("FREEFALL_VERSION_NAME").orNull ?: "0.18.1-tap.5.6"
+        versionCode = providers.environmentVariable("FREEFALL_VERSION_CODE").orNull?.toInt() ?: 3013
+        versionName = providers.environmentVariable("FREEFALL_VERSION_NAME").orNull ?: "0.18.1-tap.5.7"
     }
 
     if (configuredSigningValues.isNotEmpty()) {

@@ -145,6 +145,7 @@ class MainActivity : ComponentActivity() {
                     onOpenShizuku = controller::openShizukuApp,
                     onRestartShizuku = controller::restartShizukuHelper,
                     onRefreshRoutes = controller::refreshScreenControl,
+                    onIndependentControlChange = controller::setIndependentControl,
                     onSavePortal = { port, token ->
                         controller.settings.setPortalPort(port)
                         if (token.isNotBlank()) controller.settings.setPortalToken(token)

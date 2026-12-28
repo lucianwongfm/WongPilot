@@ -150,6 +150,7 @@ internal fun PhoneActionStep.phoneLogLine(): String {
         }
     val route =
         when (backend) {
+            "independent" -> "无障碍独立模式"
             "shizuku" -> "Shizuku"
             "shizuku-virtual" -> "Shizuku 虚拟屏"
             "portal" -> "Portal"
@@ -169,7 +170,7 @@ internal fun PhoneActionStep.phoneLogLine(): String {
         if (retried) append(" · 已重试一次")
         if (explanation != null) append("\n$explanation")
         staleByMs?.let { append("（比允许时间早 $it ms）") }
-        if ((staleByMs ?: 0L) >= 60_000L && backend == "shizuku") {
+        if ((staleByMs ?: 0L) >= 60_000L && isMainPhoneRoute(backend)) {
             append("\n时差异常，")
             append(clockIssue ?: "未匹配本次主屏画面")
         }

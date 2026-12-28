@@ -46,6 +46,7 @@ data class SettingsSnapshot(
     /** ID of the paired TV to control, or null for this phone. */
     val tvTarget: String? = null,
     val tvToasts: Boolean = true,
+    val independentControl: Boolean = false,
 )
 
 class FreefallSettings(
@@ -94,6 +95,11 @@ class FreefallSettings(
     fun setAssistantHandsFree(enabled: Boolean) {
         prefs.edit { putBoolean(KEY_ASSISTANT_HANDS_FREE, enabled) }
         mutable.value = mutable.value.copy(assistantHandsFree = enabled)
+    }
+
+    fun setIndependentControl(enabled: Boolean) {
+        access.edit { putBoolean(KEY_INDEPENDENT_CONTROL, enabled) }
+        mutable.value = mutable.value.copy(independentControl = enabled)
     }
 
     fun setAllowLockedAssistant(enabled: Boolean) {
@@ -220,6 +226,7 @@ class FreefallSettings(
             backends = backends,
             virtualDisplay = prefs.getBoolean(KEY_VIRTUAL_DISPLAY, false),
             assistantHandsFree = prefs.getBoolean(KEY_ASSISTANT_HANDS_FREE, true),
+            independentControl = access.getBoolean(KEY_INDEPENDENT_CONTROL, false),
             allowLockedAssistant = access.getBoolean(KEY_LOCKED_ASSISTANT, false),
             shareNotificationSummary = access.getBoolean(KEY_NOTIFICATION_SUMMARY, false),
             ttsMode = tts,
@@ -246,6 +253,7 @@ class FreefallSettings(
         private const val KEY_BACKENDS = "backends"
         private const val KEY_VIRTUAL_DISPLAY = "virtual_display"
         private const val KEY_ASSISTANT_HANDS_FREE = "assistant_hands_free"
+        private const val KEY_INDEPENDENT_CONTROL = "independent_control"
         private const val KEY_LOCKED_ASSISTANT = "allow_locked_assistant"
         private const val KEY_NOTIFICATION_SUMMARY = "share_notification_summary"
         private const val KEY_TTS_MODE = "tts_mode"

@@ -11,11 +11,14 @@ internal fun tracksPhoneTaps(
     backend: String,
     detached: Boolean,
     television: Boolean,
-): Boolean = !television && if (detached) backend == "shizuku-virtual" else backend == "shizuku"
+): Boolean = !television && if (detached) backend == "shizuku-virtual" else isMainPhoneRoute(backend)
 
-/** Only the Android Shizuku phone routes provide these samples. No bitmap is logged or persisted. */
+internal fun isMainPhoneRoute(backend: String) = backend == "shizuku" || backend == "independent"
+
+/** The phone routes provide these samples. No bitmap is logged or persisted. */
 internal interface TapFrameSource {
     val mainFrameTimes: MainFrameTimes? get() = null
+    val throttledCapture: Boolean get() = false
     val tracksTaps: Boolean
     val tapGeneration: Long? get() = tapFrame?.generation
 

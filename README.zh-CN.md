@@ -1,10 +1,12 @@
-[![WongPilot 把 Skydive 带到安卓手机上。从相册里找出有帆船的日落照，再配文写成朋友圈草稿。](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.6)
+[![WongPilot 把 Skydive 带到安卓手机上。从相册里找出有帆船的日落照，再配文写成朋友圈草稿。](branding/wongpilot.svg)](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.7)
 
 # WongPilot by [Lucian Wong](https://github.com/lucianwongfm)
 
 **我用 WongPilot 把 Skydive 搬到了安卓手机上。** 我说想办成什么事，它看着手机画面，自己判断下一步该去哪、该点什么，还能在几个应用之间来回切换。
 
-**[下载 5.6 安装包](https://github.com/lucianwongfm/WongPilot/releases/download/v5.6/WongPilot-0.18.1-5.6.apk)**　·　[安装与故障排查](android/SETUP.zh-CN.md)　·　[English](README.md)　·　[隐私与权限](SECURITY.md#中文说明)　·　[发布页](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.6)
+**[下载 5.7 安装包](https://github.com/lucianwongfm/WongPilot/releases/download/v5.7/WongPilot-0.18.1-5.7.apk)**　·　[安装与故障排查](android/SETUP.zh-CN.md)　·　[English](README.md)　·　[隐私与权限](SECURITY.md#中文说明)　·　[发布页](https://github.com/lucianwongfm/WongPilot/releases/tag/v5.7)
+
+**5.7 新增[无障碍独立模式](android/SETUP.zh-CN.md#无障碍独立模式)**。Android 13 及以上手机可以直接操作已解锁的主屏。重启后解锁，等服务连上就能照常唤醒，无需再开无线调试或启动 Shizuku。
 
 > “帮我找昨天拍的那张日落，海面上有条帆船的。配一句话，写成朋友圈草稿，先给我看看。”
 
@@ -30,7 +32,7 @@
 
 WongPilot 通过你的 ChatGPT 账号连接 Skydive，界面以简体中文为主。首次使用，可以对照[中文安装指南](android/SETUP.zh-CN.md)，先在空白便签和计算器里试一下。
 
-## 5.6 新增语音回复
+## 语音回复与费用管理
 
 翻相册时，我问一句「那张有帆船的照片找到了吗？」，就能边看照片边听回答。现在可以选用**徐小俏**来朗读。自动模式会根据回复里的关键词调整语气，找到照片时轻快些，需要我核对内容时沉稳些。也可以固定用温柔、沉稳或轻快的声音，用同一句话试听三档情绪强度。
 
@@ -38,24 +40,29 @@ WongPilot 通过你的 ChatGPT 账号连接 Skydive，界面以简体中文为�
 
 ## 手机配置
 
-我用的是[三星 Galaxy S26 Ultra（SM-S9480）](https://www.samsung.com/hk/support/model/SM-S9480LBITGY/)，系统为 **Android 17 / One UI 9.0**。5.5 在这台手机上通过 Shizuku 操作主屏，并开启了辅助输入。其他机型和系统版本仍需实测。
+我用的是[三星 Galaxy S26 Ultra（SM-S9480）](https://www.samsung.com/hk/support/model/SM-S9480LBITGY/)，系统为 **Android 17 / One UI 9.0**。其他机型的无障碍授权和后台服务行为可能不同。
 
 | 想做什么 | 需要什么 |
 | --- | --- |
 | 安装 APK | Android 7.0（API 24）起。包含 ARM64、ARMv7、x86、x86-64 原生库。 |
+| 无障碍独立模式 | **Android 13（API 33）起**，解锁主屏，开启「WongPilot 独立控制」。 |
 | 用 Shizuku 操作主屏 | Android 11（API 30）起。Shizuku 已运行，且单独授权给 WongPilot。 |
-| 中文和数字混输 | **Android 13（API 33）起**，通过 Shizuku 操作主屏，开启辅助输入，输入框支持系统输入连接。 |
+| 中文和数字混输 | Android 13 起，两种主屏模式均可。开启「WongPilot 辅助输入」，输入框需支持系统输入连接。 |
 | 语音和共享画面 | 麦克风、可用的 H.264 屏幕编码器、稳定网络，以及有 Skydive 使用权限和剩余额度的 ChatGPT 账号。 |
 | 存储和内存 | APK 约 56.5 MiB，安装时需额外空间。没有测出最低内存或指定芯片门槛。 |
 
-想复现我的用法，建议直接从 **Android 13 及以上**开始。华为、荣耀等机型请先确认系统能安装 Android APK、支持相关安卓接口，并允许调试、后台服务和无障碍授权。仅凭品牌或系统版本名称无法判断兼容性。
+华为、荣耀等机型请先确认系统支持 Android APK、相应的安卓接口，并允许开启所需服务。
 
-## 按我的主屏设置使用
+## 用语音操作手机主屏
 
-1. [安装并启动 Shizuku](https://shizuku.rikka.app/zh-hans/guide/setup/)，允许 WongPilot 连接。在 WongPilot 选择「用设备码登录」，完成 ChatGPT 登录并授权麦克风。
-2. 选「此手机」。在「屏幕控制」里选「优先用 Shizuku」，关闭「虚拟屏幕（实验性）」。在「语音助手」里关闭「免提虚拟屏幕」，回首页打开「实时麦克风」。
-3. 需要中文混输时，进入「屏幕控制 → WongPilot 辅助输入 → 无障碍设置」。仅在信任安装包时启用，返回确认显示「已开启」。[遇到系统拒绝授权怎么办](android/SETUP.zh-CN.md#受限设置)
-4. 点「共享屏幕」，或把默认数字助理设为 WongPilot，再用手机原来的助理手势唤醒。出现「正在聆听」后说话。「虚拟屏助手」会另开一块屏幕。
+1. 选「用设备码登录」，完成 ChatGPT 登录。选「此手机」，授权麦克风，打开「实时麦克风」。
+2. 进入「⚙ → 屏幕控制 → 无障碍独立模式」。默认选中「增强模式」，切换一次后应用会记住你的选择。
+3. 点「无障碍设置」，阅读授权提示。开启 **WongPilot 独立控制**，用于截取主屏、核对窗口和执行手势。需要打字时，同时开启 **WongPilot 辅助输入**，允许读取和编辑当前输入框。可以继续用原来的键盘，无需打开 TalkBack。[遇到系统拒绝授权怎么办](android/SETUP.zh-CN.md#受限设置)
+4. 点「共享主屏并聆听」，或把默认数字助理设为 WongPilot，用原来的助理手势唤醒。出现「正在聆听」后说话。用完点红色停止按钮。
+
+**手机重启后**，可在 WongPilot 中确认独立控制显示「已连接」。如果系统停用了服务，请回无障碍设置重新开启。独立模式仍需联网使用 Skydive，系统对截图频率的限制可能让连续点击稍慢。
+
+**需要虚拟屏幕或锁屏操作时**，结束会话，切回「增强模式」，[启动 Shizuku](https://shizuku.rikka.app/zh-hans/guide/setup/)。原有的 Shizuku、Portal 和虚拟屏幕设置都会保留。
 
 [查看完整安装流程、三星权限说明和故障排查 →](android/SETUP.zh-CN.md)
 
@@ -63,7 +70,7 @@ WongPilot 通过你的 ChatGPT 账号连接 Skydive，界面以简体中文为�
 
 - **主屏唤醒**。可以回到眼前的应用操作。调整休眠后的画面时间校验，旧画面上的过期指令不直接重放。
 - **连续点击**。在「手机操作」中能看到每一步的派发状态、耗时和拒绝原因。派发成功后，仍要看实际画面是否符合预期。
-- **中文草稿**。符合条件时，把单条指令里的汉字和数字一起交给当前输入框，再检查光标和周边内容。若结果无法确认，先看已有草稿再决定是否补写。纯数字沿用原来的输入方式。
+- **中文草稿**。符合条件时，把单条指令里的汉字和数字一起交给当前输入框，再检查光标和周边内容。若结果无法确认，先看已有草稿再决定是否补写。
 
 ## 源码与致谢
 

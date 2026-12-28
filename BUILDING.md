@@ -4,7 +4,7 @@
 
 This repository contains the standalone Android client. The original Freefall desktop and Linux tools live [upstream](https://github.com/colonelpanic8/freefall/tree/v0.18.1). You do not need a ChatGPT session, device credentials or a release key to run the local JVM tests.
 
-## Toolchain used for 5.6
+## Toolchain used for 5.6 and 5.7
 
 - JDK 21, targeting JVM 17
 - Android SDK Platform `android-37.1` and Build Tools `37.0.0`
@@ -22,7 +22,7 @@ On Windows, use `gradlew.bat`. The debug APK is in `app/build/outputs/apk/debug/
 
 ## Release identity
 
-The 5.6 release keeps application ID `io.github.colonelpanic8.freefall.taptest` for upgrades from earlier WongPilot test builds. A matching signing key is required for an in-place update. The upstream Freefall package and this package have separate settings.
+The 5.7 release keeps application ID `io.github.colonelpanic8.freefall.taptest` for upgrades from earlier WongPilot test builds. A matching signing key is required for an in-place update. The upstream Freefall package and this package have separate settings.
 
 For your own release use `./gradlew :app:assembleRelease`. The [signing block](android/app/build.gradle.kts) supports `ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Supply all four privately to sign your own package. Keep keys and passwords outside the repository. A separately signed build cannot update the distributed APK. For independent distribution use a unique application ID, your own branding and signing identity, and keep upstream attribution and dependency notices.
 

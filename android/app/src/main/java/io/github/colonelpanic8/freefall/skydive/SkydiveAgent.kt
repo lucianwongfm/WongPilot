@@ -130,7 +130,7 @@ class SkydiveAgent(
     private var lastVisibleSince: Long? = null
     private val tapSource get() = session as? TapFrameSource
     private var lastTap: TapSequence? = null
-    private val mainSource get() = tapSource?.takeIf { !session.television && session.backend == "shizuku" && it.tracksTaps }
+    private val mainSource get() = tapSource?.takeIf { !session.television && isMainPhoneRoute(session.backend) && it.tracksTaps }
     private var observation: Pair<Int, ObservedTap>? = null
     private var editorTap: ObservedTap? = null
     private var textPause: String? = null

@@ -1,6 +1,12 @@
 package io.github.colonelpanic8.freefall.ui
 
+import io.github.colonelpanic8.freefall.control.ScreenControlStatus
 import io.github.colonelpanic8.freefall.control.ShizukuControlHost
+
+// Settings and route checks arrive on separate flows. Do not offer controls
+// or recovery shortcuts for the previous mode while a new check is pending.
+internal fun ScreenControlStatus.forSelectedMode(independent: Boolean): ScreenControlStatus =
+    if (routes.all { (it.id == "independent") == independent }) this else ScreenControlStatus()
 
 // Only localize the display label. Stored preferences and API values use the original identifiers.
 internal fun effortName(value: String): String =
@@ -20,7 +26,7 @@ private val unreachablePort = Regex("""Portal is not responding on 127\.0\.0\.1:
 // Route status strings also drive setup and recovery decisions. Keep translations at the UI boundary.
 internal fun settingsStatus(message: String): String =
     when (message) {
-        ShizukuControlHost.NOT_INSTALLED -> "尚未安装 Shizuku。安装并启动后才能控制屏幕。"
+        ShizukuControlHost.NOT_INSTALLED -> "尚未安装 Shizuku。如需使用此服务，请先安装并启动。"
         ShizukuControlHost.SERVER_STOPPED -> "Shizuku 未运行。请打开 Shizuku，启动服务后返回本应用。"
         ShizukuControlHost.UPDATE_SHIZUKU -> "请将 Shizuku 升级到 11 或更高版本，再使用屏幕控制。"
         ShizukuControlHost.PERMISSION_DENIED -> "授权请求被拒绝。请在 Shizuku 中允许本应用访问后重试。"

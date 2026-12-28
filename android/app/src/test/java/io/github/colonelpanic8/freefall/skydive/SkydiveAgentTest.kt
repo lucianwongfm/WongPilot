@@ -813,6 +813,9 @@ class SkydiveAgentTest {
 
     @Test
     fun `only phone and virtual Shizuku routes opt into tap validation`() {
+        assertTrue(tracksPhoneTaps("independent", detached = false, television = false))
+        assertFalse(tracksPhoneTaps("independent", detached = true, television = false))
+        assertFalse(tracksPhoneTaps("independent", detached = false, television = true))
         assertTrue(tracksPhoneTaps("shizuku-virtual", detached = true, television = false))
         assertTrue(tracksPhoneTaps("shizuku", detached = false, television = false))
         assertFalse(tracksPhoneTaps("shizuku", detached = true, television = false))
@@ -1264,6 +1267,52 @@ class SkydiveAgentTest {
             val result = live.run("") {}
             assertEquals(1, peer.inputs.size)
             assertEquals("Screen or target changed", result.steps.last().reason)
+        }
+
+    @Test
+    fun independentWakeWaitsForThrottledFramesAndDoesNotReplayTheLastDigit() =
+        runTest {
+            val live = mainAgent()
+            peer.backend = "independent"
+            peer.onStream = {
+                repeat(16) {
+                    delay(450)
+                    peer.tapFrame =
+                        sample(peer.epoch!!, testScheduler.currentTime) {
+                            it.fill(if (peer.inputs.size % 2 == 1) 0xffffff else 0, 5000, 5020)
+                        }
+                }
+                awaitCancellation()
+            }
+            peer.batch(digit(0), digit(1), digit(2))
+            peer.batch(digit(2))
+            peer.batch(done)
+            val result = live.run("789") {}
+            assertEquals(3, result.effects)
+            assertEquals(3, peer.inputs.size)
+            assertTrue(result.steps.all { it.backend == "independent" && it.frameResult == MainFrameResult.CHANGED })
+            assertTrue(result.steps.all { "无障碍独立模式" in it.phoneLogLine() })
+        }
+
+    @Test
+    fun independentEditorWaitsForSlowFramesAndWritesOnlyOnce() =
+        runTest {
+            val live = mainAgent()
+            peer.backend = "independent"
+            peer.onStream = {
+                repeat(12) {
+                    delay(465)
+                    peer.tapFrame = sample(peer.epoch!!, testScheduler.currentTime)
+                }
+                awaitCancellation()
+            }
+            peer.batch(digit(1), draft)
+            peer.batch(draft)
+            peer.batch(done)
+            val result = live.run("") {}
+            assertEquals(listOf("tap", "keyboard/input"), peer.inputs.map { it.method })
+            assertEquals(2, result.effects)
+            assertTrue(peer.restartPrompts.isEmpty())
         }
 
     @Test
@@ -1777,6 +1826,7 @@ class SkydiveAgentTest {
     private class FakePeer :
         SkydiveSession,
         TapFrameSource {
+        override val throttledCapture get() = backend == "independent"
         override val tracksTaps get() =
             if (backend ==
                 "fixture"

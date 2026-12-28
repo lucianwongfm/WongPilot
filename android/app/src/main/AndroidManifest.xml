@@ -113,6 +113,22 @@
             android:launchMode="singleTop"
             />
 
+        <!-- Separate consent keeps the existing auxiliary IME's permissions unchanged. -->
+        <service
+            android:name=".control.IndependentControlService"
+            android:enabled="@bool/auxiliary_input_available"
+            android:exported="true"
+            android:label="@string/independent_control_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            tools:targetApi="33">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/wongpilot_independent" />
+        </service>
+
         <service
             android:name=".control.WongPilotInputService"
             android:enabled="@bool/auxiliary_input_available"
